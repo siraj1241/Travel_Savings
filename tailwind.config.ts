@@ -35,8 +35,8 @@ const config: Config = {
           50: "#fdf6e3",
           100: "#fbecc0",
           200: "#f7dc8c",
-          300: "#f2c852",
-          400: "#eeb31f", // primary brand amber
+          300: "#f9d75a",
+          400: "#f5c518", // primary brand yellow — reference Search button
           500: "#e39c0c",
           600: "#c77f06",
           700: "#a36509",
@@ -52,6 +52,13 @@ const config: Config = {
           roseSoft: "#fdeaea",
           sky: "#3b82f6",
           skySoft: "#e8f1fd",
+        },
+        // Mode stones — the semicircle hero tabs (reference screenshot)
+        mode: {
+          bus: "#2f9e50",
+          train: "#4a8cf0",
+          flight: "#e2604b",
+          car: "#f5c518",
         },
       },
       fontFamily: {
@@ -90,12 +97,14 @@ const config: Config = {
           "0%, 60%, 100%": { transform: "translateY(0)", opacity: "0.4" },
           "30%": { transform: "translateY(-4px)", opacity: "1" },
         },
+        caret: { "0%, 100%": { opacity: "1" }, "50%": { opacity: "0" } },
       },
       animation: {
         "fade-up": "fade-up 0.45s ease-out both",
         "fade-in": "fade-in 0.3s ease-out both",
         "pulse-dot": "pulse-dot 1.2s ease-in-out infinite",
         typing: "typing 1.2s ease-in-out infinite",
+        caret: "caret 1.1s step-end infinite",
       },
     },
   },

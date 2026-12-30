@@ -2,7 +2,7 @@
 
 import { forwardRef, type InputHTMLAttributes, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
 import { clsx } from "clsx";
-import { twMerge } from "tailwind-merge";
+import { twMerge } from "@/lib/tw";
 import { AlertCircle } from "lucide-react";
 
 /** Meel field shell — stone label + error slot (reference .sf > label). */

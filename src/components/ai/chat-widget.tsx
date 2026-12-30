@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { Sparkles, X, Send, Copy, Check, Trash2, MessageSquareText } from "lucide-react";
+import { Sparkles, X, Send, Copy, Check, Trash2, MessageSquareText, MessageCircle } from "lucide-react";
 import { clsx } from "clsx";
 import { api } from "@/lib/api-client";
 import { toast } from "@/components/ui/toast-store";
@@ -115,18 +115,17 @@ export function ChatWidget() {
 
   return (
     <>
-      {/* Floating trigger — Ask Meel (violet per reference) */}
+      {/* Floating trigger — reference: dark charcoal pill, yellow chat icon */}
       <button
         onClick={() => {
           setOpen((v) => !v);
           if (!open) void ensureSession();
         }}
         aria-label={open ? "Close Ask Meel" : "Ask Meel — travel assistant"}
-        className="fixed bottom-[84px] right-4 z-[80] flex h-14 items-center gap-2 rounded-pill bg-meel-violet px-5 text-paper-card shadow-pop transition-transform hover:scale-105 active:scale-95 lg:bottom-6 lg:right-6"
+        className="fixed bottom-[84px] right-4 z-[80] flex h-14 items-center gap-2.5 rounded-pill bg-[#20261f] px-5 text-paper-card shadow-pop transition-transform hover:scale-105 active:scale-95 lg:bottom-6 lg:right-6"
       >
-        {open ? <X className="h-5 w-5" /> : <Sparkles className="h-5 w-5" />}
+        {open ? <X className="h-5 w-5" /> : <MessageCircle className="h-5 w-5 text-honey-400" />}
         <span className="hidden text-small font-bold sm:inline">Ask Meel</span>
-        {!open && <span className="absolute -right-0.5 -top-0.5 h-3.5 w-3.5 animate-pulse-dot rounded-full bg-meel-emerald ring-2 ring-paper" aria-hidden />}
       </button>
 
       {/* Panel */}
@@ -137,9 +136,9 @@ export function ChatWidget() {
           className="fixed inset-x-0 bottom-0 top-12 z-[79] flex flex-col bg-paper animate-fade-up sm:inset-auto sm:bottom-24 sm:right-6 sm:top-auto sm:h-[34rem] sm:w-96 sm:rounded-card sm:border sm:border-stone-line sm:shadow-pop"
         >
           {/* Header */}
-          <div className="flex items-center gap-3 border-b border-stone-line bg-meel-violet px-4 py-3.5 text-paper-card sm:rounded-t-card">
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15">
-              <Sparkles className="h-5 w-5" />
+          <div className="flex items-center gap-3 border-b border-stone-line bg-ink px-4 py-3.5 text-paper-card sm:rounded-t-card">
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10">
+              <MessageCircle className="h-5 w-5 text-honey-400" />
             </span>
             <div className="flex-1">
               <p className="text-[15px] font-bold">Ask Meel</p>

@@ -1,5 +1,5 @@
 import { clsx } from "clsx";
-import { twMerge } from "tailwind-merge";
+import { twMerge } from "@/lib/tw";
 import type { HTMLAttributes } from "react";
 
 /** Meel card — .mcard / .mcard-flush in globals. */

@@ -1,5 +1,5 @@
 import { clsx } from "clsx";
-import { twMerge } from "tailwind-merge";
+import { twMerge } from "@/lib/tw";
 
 const styles = {
   success: "bg-meel-emeraldSoft text-[#0b6b4f]",

@@ -21,10 +21,12 @@ import { clsx } from "clsx";
  * On phones the nav collapses and the MobileTabBar takes over (layout).
  */
 const NAV = [
-  { href: "/search/bus", label: "Buses", icon: Bus },
-  { href: "/search/train", label: "Trains", icon: TrainFront },
-  { href: "/search/flight", label: "Flights", icon: Plane },
-  { href: "/search/ride", label: "Car rides", icon: Car },
+  { href: "/search/bus", label: "Buses" },
+  { href: "/search/train", label: "Trains" },
+  { href: "/search/flight", label: "Flights" },
+  { href: "/search/ride", label: "Car rides" },
+  { href: "/rides/publish", label: "Publish a ride" },
+  { href: "/download-app", label: "Download app" },
 ];
 
 export function Header() {
@@ -68,9 +70,9 @@ export function Header() {
   const isLanding = pathname === "/";
 
   return (
-    <header className="sticky top-0 z-50 border-b border-stone-line bg-paper/92 backdrop-blur">
-      <div className="wrap flex h-16 items-center justify-between gap-4">
-        <div className="flex items-center gap-7">
+    <header className="sticky top-0 z-50 border-b border-stone-line/70 bg-white">
+      <div className="wrap flex h-[68px] items-center justify-between gap-4 lg:h-[76px]">
+        <div className="flex items-center gap-6 lg:gap-8">
           <Logo />
           <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
             {NAV.map((item) => (
@@ -78,32 +80,21 @@ export function Header() {
                 key={item.href}
                 href={item.href}
                 className={clsx(
-                  "rounded-field px-3 py-2 text-[15px] font-semibold transition-colors",
-                  pathname.startsWith(item.href) ? "text-ink" : "text-ink-soft hover:bg-stone-chip hover:text-ink",
+                  "flex items-center gap-1.5 rounded-field px-3 py-2 text-[15px] font-semibold transition-colors",
+                  (item.href === "/download-app" ? pathname === item.href : pathname.startsWith(item.href))
+                    ? "text-ink"
+                    : "text-ink-soft hover:text-ink",
                 )}
               >
+                {item.href === "/download-app" && <Download className="h-3.5 w-3.5" />}
                 {item.label}
               </Link>
             ))}
-            <Link
-              href="/rides/publish"
-              className={clsx(
-                "flex items-center gap-1.5 rounded-field px-3 py-2 text-[15px] font-semibold transition-colors",
-                pathname === "/rides/publish" ? "text-ink" : "text-ink-soft hover:bg-stone-chip hover:text-ink",
-              )}
-            >
-              <PlusCircle className="h-4 w-4" /> Publish a ride
-            </Link>
           </nav>
         </div>
 
         {/* Desktop auth area */}
-        <div className="hidden items-center gap-2 lg:flex">
-          <Link href="/download-app" className="hidden lg:inline-flex">
-            <Button variant="pri" size="sm">
-              <Download className="h-4 w-4" /> Download app
-            </Button>
-          </Link>
+        <div className="hidden items-center gap-2.5 lg:flex">
           {loading ? (
             <div className="h-9 w-28 animate-pulse rounded-field bg-stone-chip" aria-label="Loading" />
           ) : user ? (
@@ -187,10 +178,10 @@ export function Header() {
           ) : (
             <>
               <Link href="/login">
-                <Button variant="ghost" size="sm">Log in</Button>
+                <Button variant="ghost" size="sm" className="!px-3 !text-[15px]">Log in</Button>
               </Link>
               <Link href="/register">
-                <Button variant="dark" size="sm">Sign up</Button>
+                <Button variant="dark" size="sm" className="!rounded-xl !px-5 !py-3 !text-[15px]">Sign up</Button>
               </Link>
             </>
           )}
@@ -220,7 +211,15 @@ export function Header() {
             </div>
           ) : null}
           <nav className="divide-y divide-stone-line/60" aria-label="Mobile">
-            {[...NAV, { href: "/rides/publish", label: "Publish a ride", icon: PlusCircle }, { href: "/download-app", label: "Download app", icon: Download }, { href: "/help", label: "Help and support", icon: HelpCircle }].map((item) => (
+            {[
+              { href: "/search/bus", label: "Buses", icon: Bus },
+              { href: "/search/train", label: "Trains", icon: TrainFront },
+              { href: "/search/flight", label: "Flights", icon: Plane },
+              { href: "/search/ride", label: "Car rides", icon: Car },
+              { href: "/rides/publish", label: "Publish a ride", icon: PlusCircle },
+              { href: "/download-app", label: "Download app", icon: Download },
+              { href: "/help", label: "Help and support", icon: HelpCircle },
+            ].map((item) => (
               <Link key={item.href} href={item.href} className="flex items-center gap-3 py-3 text-[15px] font-semibold text-ink">
                 <item.icon className="h-5 w-5 text-honey-500" /> {item.label}
               </Link>
