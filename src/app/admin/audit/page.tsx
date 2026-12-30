@@ -28,18 +28,18 @@ export default function AdminAuditPage() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <h1 className="flex items-center gap-2 text-xl font-extrabold text-slate-900 sm:text-2xl">
-          <ScrollText className="h-6 w-6 text-brand-600" /> Audit log
+        <h1 className="flex items-center gap-2 text-h2">
+          <ScrollText className="h-6 w-6 text-honey-600" /> Audit log
         </h1>
-        <p className="text-xs text-slate-400">Every admin write-action is recorded — the last 500 events.</p>
+        <p className="text-small text-ink-faint">Every admin write-action is recorded — the last 500 events.</p>
       </div>
 
       <AdminTable columns={["When", "Actor", "Action", "Detail"]} loading={isLoading} empty={entries.length === 0}>
         {entries.map((a) => (
-          <tr key={a.id} className="transition-colors hover:bg-slate-50">
+          <tr key={a.id} className="transition-colors hover:bg-paper-deep">
             <Td mono>{prettyDateTime(a.at)}</Td>
             <Td>{a.actorName}</Td>
-            <Td><span className="chip bg-brand-50 font-bold text-brand-700">{a.action}</span></Td>
+            <Td><span className="mbadge bg-honey-100 font-bold text-honey-800">{a.action}</span></Td>
             <Td>{a.detail}</Td>
           </tr>
         ))}

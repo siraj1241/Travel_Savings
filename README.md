@@ -90,8 +90,9 @@ npm test           # Vitest suite (34 tests)
 See [.env.example](./.env.example) for the full list. Highlights:
 
 - `JWT_ACCESS_SECRET` / `JWT_REFRESH_SECRET` — **required in production** (fail-fast validation)
-- `AI_API_KEY` / `AI_MODEL` / `AI_BASE_URL` — enable the real OpenAI-compatible assistant (without them, the grounded fallback answers from live inventory)
+- `AI_API_KEY` / `AI_MODEL` / `AI_BASE_URL` — enable the real OpenAI-compatible assistant (without them, the grounded fallback answers from live inventory and understands broken English like "i want bus bangalore to chennai")
 - `PAYMENT_SECRET_KEY` / `PAYMENT_WEBHOOK_SECRET` — real gateway credentials (without them, the built-in dev gateway exercises the same HMAC verification path)
+- `NEXT_PUBLIC_ANDROID_APP_URL` / `NEXT_PUBLIC_IOS_APP_URL` / `NEXT_PUBLIC_ANDROID_APK_URL` — store links for the `/download-app` page. **Leave empty to show an honest "Coming soon" state — never invent store URLs.** Set them when the app is published.
 - `DATABASE_URL`, `REDIS_URL`, `EMAIL_*`, `SMS_API_KEY`, `STORAGE_*`, `MAPS_API_KEY` — provider integration points
 
 ---

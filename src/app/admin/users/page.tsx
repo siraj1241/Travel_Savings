@@ -66,19 +66,19 @@ export default function AdminUsersPage() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <h1 className="text-xl font-extrabold text-slate-900 sm:text-2xl">User management</h1>
+        <h1 className="text-h2">User management</h1>
         <div className="flex flex-wrap gap-2.5">
           <input
             value={filters.q}
             onChange={(e) => setFilters({ ...filters, q: e.target.value, page: 1 })}
             placeholder="Search name, email, phone…"
             aria-label="Search users"
-            className="input-base max-w-64"
+            className="mfield max-w-64"
           />
-          <select value={filters.status} onChange={(e) => setFilters({ ...filters, status: e.target.value, page: 1 })} aria-label="Status filter" className="input-base max-w-36 bg-slate-50">
+          <select value={filters.status} onChange={(e) => setFilters({ ...filters, status: e.target.value, page: 1 })} aria-label="Status filter" className="mfield max-w-36 bg-paper-deep">
             {["ALL", "ACTIVE", "SUSPENDED", "DEACTIVATED"].map((s) => <option key={s} value={s}>{s === "ALL" ? "All statuses" : s}</option>)}
           </select>
-          <select value={filters.role} onChange={(e) => setFilters({ ...filters, role: e.target.value, page: 1 })} aria-label="Role filter" className="input-base max-w-40 bg-slate-50">
+          <select value={filters.role} onChange={(e) => setFilters({ ...filters, role: e.target.value, page: 1 })} aria-label="Role filter" className="mfield max-w-40 bg-paper-deep">
             {["ALL", "USER", "SUPER_ADMIN", "ADMIN", "OPERATIONS", "SUPPORT", "FINANCE"].map((r) => <option key={r} value={r}>{r === "ALL" ? "All roles" : r}</option>)}
           </select>
         </div>
@@ -86,13 +86,13 @@ export default function AdminUsersPage() {
 
       <AdminTable columns={["User", "Contact", "Role", "Status", "Bookings", "Spent", "Actions"]} loading={isLoading} empty={users.length === 0}>
         {users.map((u) => (
-          <tr key={u.id} className="transition-colors hover:bg-slate-50">
+          <tr key={u.id} className="transition-colors hover:bg-paper-deep">
             <Td>
               <div className="flex items-center gap-2.5">
                 <Avatar name={u.name} src={u.avatarUrl} size="sm" />
                 <div>
-                  <p className="text-sm font-bold text-slate-800">{u.name}</p>
-                  <p className="text-[11px] text-slate-400">Joined {prettyDate(u.createdAt.slice(0, 10))}</p>
+                  <p className="text-body font-bold text-ink">{u.name}</p>
+                  <p className="text-tiny text-ink-faint">Joined {prettyDate(u.createdAt.slice(0, 10))}</p>
                 </div>
               </div>
             </Td>
@@ -104,12 +104,12 @@ export default function AdminUsersPage() {
                   onChange={(e) => setRole.mutate({ id: u.id, role: e.target.value })}
                   disabled={u.id === me?.id}
                   aria-label={`Role for ${u.name}`}
-                  className="rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-xs font-semibold text-slate-700"
+                  className="rounded-field border border-stone-line bg-paper-deep px-2 py-1 text-small font-semibold text-ink-soft"
                 >
                   {(["USER", "OPERATIONS", "SUPPORT", "FINANCE", "ADMIN", "SUPER_ADMIN"] as Role[]).map((r) => <option key={r} value={r}>{r}</option>)}
                 </select>
               ) : (
-                <span className="chip bg-slate-100 text-slate-600">{u.role}</span>
+                <span className="mbadge bg-stone-chip text-ink-soft">{u.role}</span>
               )}
             </Td>
             <Td><StatusBadge status={u.status} /></Td>
@@ -125,7 +125,7 @@ export default function AdminUsersPage() {
                     <Ban className="h-4 w-4" />
                   </Button>
                 ) : (
-                  <Button size="sm" variant="ghost" className="!text-emerald-600" onClick={() => setStatusTarget({ user: u, action: "ACTIVE" })} aria-label={`Reactivate ${u.name}`}>
+                  <Button size="sm" variant="ghost" className="!text-meel-emerald" onClick={() => setStatusTarget({ user: u, action: "ACTIVE" })} aria-label={`Reactivate ${u.name}`}>
                     <CheckCircle2 className="h-4 w-4" />
                   </Button>
                 )}
@@ -152,12 +152,12 @@ export default function AdminUsersPage() {
             <div>
               <p className="label flex items-center gap-1.5"><KeyRound className="h-3.5 w-3.5" /> Booking history ({detail.bookings.length})</p>
               <div className="mt-2 max-h-48 overflow-y-auto space-y-1.5 scrollbar-thin">
-                {detail.bookings.length === 0 && <p className="text-xs text-slate-400">No bookings.</p>}
+                {detail.bookings.length === 0 && <p className="text-small text-ink-faint">No bookings.</p>}
                 {detail.bookings.map((b) => (
-                  <div key={b.ref} className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2 text-xs">
-                    <span className="font-mono font-bold text-slate-600">{b.ref}</span>
-                    <span className="text-slate-400">{b.mode} · {prettyDate(b.travelDate)}</span>
-                    <span className="font-bold text-slate-800">{inr(b.amount)}</span>
+                  <div key={b.ref} className="flex items-center justify-between rounded-field bg-paper-deep px-3 py-2 text-small">
+                    <span className="num font-bold text-ink-soft">{b.ref}</span>
+                    <span className="text-ink-faint">{b.mode} · {prettyDate(b.travelDate)}</span>
+                    <span className="font-bold text-ink">{inr(b.amount)}</span>
                     <StatusBadge status={b.status} />
                   </div>
                 ))}
@@ -187,9 +187,9 @@ export default function AdminUsersPage() {
 
 function Info({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl bg-slate-50 p-3">
-      <p className="text-[11px] font-semibold text-slate-400">{label}</p>
-      <p className="mt-0.5 text-sm font-bold text-slate-800">{value}</p>
+    <div className="rounded-field bg-paper-deep p-3">
+      <p className="text-tiny font-semibold text-ink-faint">{label}</p>
+      <p className="mt-0.5 text-body font-bold text-ink">{value}</p>
     </div>
   );
 }

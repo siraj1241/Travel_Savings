@@ -1,5 +1,27 @@
 /** Client-side display formatting helpers. */
 
+/**
+ * Meel display names — the reference UI uses the modern city spellings
+ * (Bengaluru, Mysuru, Chennai…) while the open-data inventory keeps its
+ * source spellings. Map for display only; searches accept both.
+ */
+const CITY_DISPLAY: Record<string, string> = {
+  Bangalore: "Bengaluru",
+  Mysore: "Mysuru",
+  Madras: "Chennai",
+  Bombay: "Mumbai",
+  Calcutta: "Kolkata",
+  Trichy: "Tiruchirappalli",
+  Pondicherry: "Puducherry",
+  Vizag: "Visakhapatnam",
+  Trivandrum: "Thiruvananthapuram",
+  Calicut: "Kozhikode",
+};
+
+export function cityDisplay(city: string): string {
+  return CITY_DISPLAY[city] ?? city;
+}
+
 export function inr(amount: number): string {
   return new Intl.NumberFormat("en-IN", {
     style: "currency",

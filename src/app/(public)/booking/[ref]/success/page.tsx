@@ -23,7 +23,7 @@ function SuccessInner() {
   const booking = data?.booking;
 
   return (
-    <div className="container-app max-w-2xl py-8">
+    <div className="wrap max-w-2xl py-8 sm:py-10">
       {isLoading || !booking ? (
         <Skeleton className="h-96" />
       ) : isError ? (
@@ -31,13 +31,13 @@ function SuccessInner() {
       ) : (
         <>
           <div className="mb-6 text-center animate-fade-up">
-            <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
+            <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-meel-emeraldSoft text-meel-emerald">
               <CheckCircle2 className="h-9 w-9" />
             </span>
-            <h1 className="mt-4 text-2xl font-extrabold text-slate-900">
+            <h1 className="mt-4 text-h2">
               {booking.status === "CONFIRMED" ? "Booking confirmed 🎉" : booking.status === "PENDING" ? "Request pending ⏳" : "Booking updated"}
             </h1>
-            <p className="mt-2 text-sm text-slate-500">
+            <p className="mt-2 text-body text-ink-soft">
               {booking.status === "CONFIRMED"
                 ? "Your e-ticket is ready — we've also sent it to your email."
                 : booking.mode === "RIDE"
@@ -48,26 +48,26 @@ function SuccessInner() {
 
           {/* Ticket card */}
           <Card className="relative overflow-hidden !p-0">
-            <div className="flex items-center justify-between bg-brand-600 px-5 py-4 text-white">
+            <div className="flex items-center justify-between bg-ink px-5 py-4 text-paper-card">
               <div className="flex items-center gap-2.5">
                 <Ticket className="h-5 w-5" />
-                <p className="font-bold">TravelSaver e-Ticket</p>
+                <p className="font-bold">meel e-Ticket</p>
               </div>
-              <p className="font-mono text-sm font-extrabold tracking-wider">{booking.ref}</p>
+              <p className="num text-body font-bold tracking-wider">{booking.ref}</p>
             </div>
 
             <div className="grid gap-4 p-5 sm:grid-cols-2">
               <Field icon={<Ticket className="h-4 w-4" />} label="Type" value={modeLabel(booking.mode)} />
               <Field icon={<Ticket className="h-4 w-4" />} label="Service" value={booking.title} />
-              <div className="sm:col-span-2 flex items-center gap-4 rounded-xl bg-slate-50 p-3.5">
+              <div className="sm:col-span-2 flex items-center gap-4 rounded-field bg-paper-deep p-3.5">
                 <div>
-                  <p className="text-lg font-extrabold text-slate-900">{prettyTime(booking.departureTime)}</p>
-                  <p className="text-xs text-slate-400">{booking.from}</p>
+                  <p className="num text-h3">{prettyTime(booking.departureTime)}</p>
+                  <p className="text-small text-ink-faint">{booking.from}</p>
                 </div>
-                <div className="mx-2 flex-1 border-t-2 border-dashed border-slate-300" aria-hidden />
+                <div className="mx-2 flex-1 border-t-2 border-dashed border-stone-dark" aria-hidden />
                 <div className="text-right">
-                  <p className="text-lg font-extrabold text-slate-900">{prettyTime(booking.arrivalTime)}</p>
-                  <p className="text-xs text-slate-400">{booking.to}</p>
+                  <p className="num text-h3">{prettyTime(booking.arrivalTime)}</p>
+                  <p className="text-small text-ink-faint">{booking.to}</p>
                 </div>
               </div>
               <Field icon={<CalendarDays className="h-4 w-4" />} label="Travel date" value={prettyDate(booking.travelDate)} />
@@ -82,13 +82,13 @@ function SuccessInner() {
                   <StatusBadge status={booking.paymentStatus} />
                 </div>
               </div>
-              <div className="sm:col-span-2 border-t border-slate-100 pt-4">
+              <div className="sm:col-span-2 border-t border-stone-line pt-4">
                 <div className="flex items-baseline justify-between">
-                  <span className="text-sm font-semibold text-slate-700">Total paid</span>
-                  <span className="text-xl font-extrabold text-slate-900">{inr(booking.amount)}</span>
+                  <span className="text-body font-semibold text-ink-soft">Total paid</span>
+                  <span className="num text-h3">{inr(booking.amount)}</span>
                 </div>
                 {booking.cancelUntil && (
-                  <p className="mt-1 text-[11px] text-slate-400">
+                  <p className="mt-1 text-tiny text-ink-faint">
                     Free window &amp; tiered charges per policy — cancel from My Bookings any time before {prettyTime(booking.departureTime)} on the travel date.
                   </p>
                 )}
@@ -97,15 +97,15 @@ function SuccessInner() {
 
             {/* Perforated edge */}
             <div className="flex justify-between px-5" aria-hidden>
-              <span className="h-4 w-4 -translate-x-1/2 translate-y-1/2 rounded-full bg-slate-100" />
-              <span className="h-4 w-4 translate-x-1/2 translate-y-1/2 rounded-full bg-slate-100" />
+              <span className="h-4 w-4 -translate-x-1/2 translate-y-1/2 rounded-full bg-paper" />
+              <span className="h-4 w-4 translate-x-1/2 translate-y-1/2 rounded-full bg-paper" />
             </div>
           </Card>
 
           {/* Support strip */}
-          <div className="mt-4 flex items-center justify-center gap-5 text-xs text-slate-400">
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-5 text-small text-ink-faint">
             <span className="flex items-center gap-1.5"><Phone className="h-3.5 w-3.5" /> 24×7: +91 80-4000-1234</span>
-            <span className="flex items-center gap-1.5"><Mail className="h-3.5 w-3.5" /> care@travelsaver.example</span>
+            <span className="flex items-center gap-1.5"><Mail className="h-3.5 w-3.5" /> care@meel.example</span>
           </div>
 
           <div className="mt-6 flex flex-col justify-center gap-2.5 sm:flex-row">
@@ -123,7 +123,7 @@ function Field({ icon, label, value }: { icon: React.ReactNode; label: string; v
   return (
     <div>
       <p className="label flex items-center gap-1.5">{icon} {label}</p>
-      <p className="text-sm font-semibold text-slate-800">{value}</p>
+      <p className="text-body font-semibold text-ink">{value}</p>
     </div>
   );
 }

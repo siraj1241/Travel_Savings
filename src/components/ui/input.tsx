@@ -5,7 +5,16 @@ import { clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { AlertCircle } from "lucide-react";
 
-interface FieldShellProps {
+/** Meel field shell — stone label + error slot (reference .sf > label). */
+export function Field({
+  label,
+  error,
+  hint,
+  required,
+  id,
+  children,
+  className,
+}: {
   label?: string;
   error?: string;
   hint?: string;
@@ -13,21 +22,19 @@ interface FieldShellProps {
   id?: string;
   children: React.ReactNode;
   className?: string;
-}
-
-export function Field({ label, error, hint, required, id, children, className }: FieldShellProps) {
+}) {
   return (
     <div className={twMerge(clsx("w-full", className))}>
       {label && (
-        <label htmlFor={id} className="label">
+        <label htmlFor={id} className="mfield-label">
           {label}
-          {required && <span className="text-red-500"> *</span>}
+          {required && <span className="text-meel-rose"> *</span>}
         </label>
       )}
       {children}
-      {hint && !error && <p className="mt-1 text-xs text-slate-400">{hint}</p>}
+      {hint && !error && <p className="mt-1 text-tiny text-ink-faint">{hint}</p>}
       {error && (
-        <p className="field-error" role="alert">
+        <p className="mfield-error" role="alert">
           <AlertCircle className="h-3.5 w-3.5" /> {error}
         </p>
       )}
@@ -48,7 +55,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         ref={ref}
         id={id ?? props.name}
         aria-invalid={!!error}
-        className={twMerge(clsx("input-base", error && "border-red-400 focus:border-red-500 focus:ring-red-100", className))}
+        className={twMerge(clsx("mfield", error && "border-meel-rose/60", className))}
         {...props}
       />
     </Field>
@@ -69,9 +76,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
         ref={ref}
         id={id ?? props.name}
         aria-invalid={!!error}
-        className={twMerge(
-          clsx("input-base appearance-none bg-slate-50", error && "border-red-400 focus:border-red-500 focus:ring-red-100", className),
-        )}
+        className={twMerge(clsx("mfield appearance-none bg-paper-card", error && "border-meel-rose/60", className))}
         {...props}
       >
         {children}
@@ -93,9 +98,9 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
       <textarea
         ref={ref}
         id={id ?? props.name}
-        aria-invalid={!!error}
         rows={4}
-        className={twMerge(clsx("input-base resize-none", error && "border-red-400 focus:border-red-500 focus:ring-red-100", className))}
+        aria-invalid={!!error}
+        className={twMerge(clsx("mfield resize-none", error && "border-meel-rose/60", className))}
         {...props}
       />
     </Field>
@@ -103,7 +108,10 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
 );
 Textarea.displayName = "Textarea";
 
-/** Searchable combobox over the datalist — city/airport pickers. */
+/**
+ * City combobox over a datalist — locations come from the synced open-data
+ * inventory via useGeo(). Renders as a Meel stone field.
+ */
 export function CityInput({
   label,
   error,
@@ -121,9 +129,6 @@ export function CityInput({
         id={id}
         list={options.length ? effectiveListId : undefined}
         autoComplete="off"
-        role={options.length ? "combobox" : undefined}
-        aria-expanded={options.length ? false : undefined}
-        aria-controls={options.length ? effectiveListId : undefined}
         {...props}
       />
       {options.length > 0 && (

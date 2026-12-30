@@ -4,10 +4,10 @@ import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { Bus as BusIcon, Star, Clock, Wifi, MapPin, Users, SlidersHorizontal } from "lucide-react";
+import { Bus as BusIcon, Star, Wifi, Users, SlidersHorizontal, Search } from "lucide-react";
 import { api, qs } from "@/lib/api-client";
 import type { BusSchedule, PaginationMeta } from "@/types";
-import { inr, durationLabel, prettyTime, prettyDate } from "@/lib/format";
+import { inr, durationLabel, prettyTime, prettyDate, cityDisplay } from "@/lib/format";
 import { CardSkeleton, EmptyState, ErrorState } from "@/components/ui/states";
 import { Pagination } from "@/components/ui/pagination";
 import { Button } from "@/components/ui/button";
@@ -44,36 +44,47 @@ function BusSearchInner() {
   const meta = data?.meta ?? null;
 
   return (
-    <div className="container-app py-6">
-      {/* Trip summary header */}
-      <div className="card mb-5 flex flex-wrap items-center justify-between gap-3 p-4">
-        <div>
-          <h1 className="flex items-center gap-2 text-lg font-extrabold text-slate-900">
-            <BusIcon className="h-5 w-5 text-brand-600" />
-            {params.from} → {params.to}
+    <div className="wrap py-6">
+      {/* Trip summary head */}
+      <div className="mcard mb-5 flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5">
+        <div className="min-w-0">
+          <h1 className="flex items-center gap-2 text-h2">
+            <BusIcon className="h-5 w-5 shrink-0 text-honey-600" />
+            <span>
+              {cityDisplay(params.from)} → {cityDisplay(params.to)}
+            </span>
           </h1>
-          <p className="mt-0.5 text-xs text-slate-500">
-            {prettyDate(params.date)} · {params.passengers} passenger{params.passengers > 1 ? "s" : ""} · live seat counts
+          <p className="muted mt-1 text-small">
+            <span className="num">{prettyDate(params.date)}</span> ·{" "}
+            <span className="num">{params.passengers}</span> passenger{params.passengers > 1 ? "s" : ""} · live seat counts
           </p>
         </div>
-        <Link href="/">
-          <Button variant="outline" size="sm">Modify search</Button>
-        </Link>
-      </div>
-
-      <div className="grid gap-5 lg:grid-cols-[260px_1fr]">
-        {/* Filters */}
-        <aside className="card h-fit p-4 lg:sticky lg:top-20" aria-label="Filters">
-          <p className="flex items-center gap-1.5 text-sm font-bold text-slate-800">
-            <SlidersHorizontal className="h-4 w-4 text-slate-400" /> Filters
-          </p>
-          <div className="mt-4 space-y-4">
-            <Select label="Sort by" value={filters.sort} onChange={(e) => setFilters({ ...filters, sort: e.target.value })}>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="w-full sm:w-44">
+            <Select
+              aria-label="Sort results by"
+              value={filters.sort}
+              onChange={(e) => setFilters({ ...filters, sort: e.target.value })}
+            >
               <option value="departure">Departure time</option>
               <option value="price">Price (low → high)</option>
               <option value="duration">Duration (fastest)</option>
               <option value="rating">Operator rating</option>
             </Select>
+          </div>
+          <Link href="/">
+            <Button variant="out" size="sm">Modify search</Button>
+          </Link>
+        </div>
+      </div>
+
+      <div className="grid gap-5 lg:grid-cols-[280px_1fr]">
+        {/* Filters */}
+        <aside className="mcard h-fit p-4 lg:sticky lg:top-20" aria-label="Filters">
+          <p className="flex items-center gap-1.5 text-h4">
+            <SlidersHorizontal className="h-4 w-4 text-ink-faint" /> Filters
+          </p>
+          <div className="mt-4 space-y-4">
             <Select label="Bus class" value={filters.busClass} onChange={(e) => setFilters({ ...filters, busClass: e.target.value })}>
               <option value="">All classes</option>
               <option value="SLEEPER">Sleeper</option>
@@ -108,59 +119,63 @@ function BusSearchInner() {
 
           {!isLoading && !isError && buses.length === 0 && (
             <EmptyState
-              icon={<BusIcon className="h-6 w-6" />}
+              icon={<Search className="h-6 w-6" />}
               title="No buses match your filters"
               description="Try clearing a filter or searching a nearby date. Trains or carpools might cover this route too."
-              action={<Link href={`/search/train?from=${params.from}&to=${params.to}&date=${params.date}`}><Button variant="secondary" size="sm">Check trains instead</Button></Link>}
+              action={<Link href={`/search/train?from=${params.from}&to=${params.to}&date=${params.date}`}><Button variant="out" size="sm">Check trains instead</Button></Link>}
             />
           )}
 
           {buses.map((bus) => (
-            <article key={bus.id} className="card p-4 transition-shadow hover:shadow-lifted sm:p-5">
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <div className="flex-1">
-                  <div className="flex items-center gap-2.5">
-                    <h2 className="text-sm font-bold text-slate-900 sm:text-base">{bus.operator.name}</h2>
-                    <Badge variant={bus.liveTracking ? "info" : "neutral"}>{bus.busClass.replaceAll("_", " ")}</Badge>
+            <article key={bus.id} className="mcard p-4 transition-shadow hover:shadow-lift sm:p-5">
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h2 className="text-h4">{bus.operator.name}</h2>
+                    <Badge>{bus.busClass.replaceAll("_", " ")}</Badge>
+                    {bus.liveTracking && <Badge variant="info">Live tracking</Badge>}
                   </div>
-                  <p className="mt-0.5 flex items-center gap-1 text-xs text-amber-500">
-                    <Star className="h-3 w-3 fill-amber-400 text-amber-400" /> {bus.operator.rating}
-                    <span className="text-slate-400">({bus.operator.ratingCount.toLocaleString("en-IN")} ratings)</span>
+                  <p className="mt-1 flex items-center gap-1 text-small text-ink-soft">
+                    <Star className="h-3 w-3 fill-honey-400 text-honey-400" />
+                    <span className="num">{bus.operator.rating}</span>
+                    <span className="text-ink-faint">
+                      (<span className="num">{bus.operator.ratingCount.toLocaleString("en-IN")}</span> ratings)
+                    </span>
                   </p>
-                  <div className="mt-3 flex items-center gap-4 sm:gap-6">
-                    <div>
-                      <p className="text-lg font-extrabold leading-none text-slate-900">{prettyTime(bus.departureTime)}</p>
-                      <p className="mt-1 text-[11px] text-slate-400">{bus.from}</p>
+                  <div className="mt-4 flex items-center gap-3 sm:gap-6">
+                    <div className="min-w-16">
+                      <p className="num text-h3 leading-none">{prettyTime(bus.departureTime)}</p>
+                      <p className="muted mt-1 truncate text-small">{cityDisplay(bus.from)}</p>
                     </div>
                     <div className="flex flex-1 flex-col items-center">
-                      <p className="flex items-center gap-1 text-[11px] font-medium text-slate-400">
-                        <Clock className="h-3 w-3" /> {durationLabel(bus.durationMinutes)}
-                      </p>
-                      <div className="mt-1 w-full max-w-32 border-t-2 border-dashed border-slate-200" aria-hidden />
+                      <span className="num rounded-pill bg-stone-chip px-2.5 py-1 text-tiny font-semibold text-ink-soft">
+                        {durationLabel(bus.durationMinutes)}
+                      </span>
+                      <div className="mt-1.5 h-px w-full max-w-32 border-t-2 border-dotted border-stone-dark" aria-hidden />
                     </div>
-                    <div>
-                      <p className="text-lg font-extrabold leading-none text-slate-900">{prettyTime(bus.arrivalTime)}</p>
-                      <p className="mt-1 text-[11px] text-slate-400">{bus.to}</p>
+                    <div className="min-w-16 text-right">
+                      <p className="num text-h3 leading-none">{prettyTime(bus.arrivalTime)}</p>
+                      <p className="muted mt-1 truncate text-small">{cityDisplay(bus.to)}</p>
                     </div>
                   </div>
-                  <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                  <div className="mt-4 flex flex-wrap items-center gap-1.5">
                     {bus.amenities.slice(0, 3).map((a) => (
-                      <Badge key={a} variant="neutral" className="!bg-slate-50">
-                        <Wifi className="h-3 w-3 text-slate-400" /> {a}
+                      <Badge key={a}>
+                        <Wifi className="h-3 w-3" /> {a}
                       </Badge>
                     ))}
                     <Badge variant={bus.seatsAvailable > 8 ? "success" : bus.seatsAvailable > 0 ? "warning" : "error"}>
-                      <Users className="h-3 w-3" /> {bus.seatsAvailable} left
+                      <Users className="h-3 w-3" /> <span className="num">{bus.seatsAvailable}</span> left
                     </Badge>
                   </div>
                 </div>
-                <div className="flex items-center justify-between gap-4 border-t border-slate-100 pt-3 sm:w-40 sm:flex-col sm:items-end sm:border-0 sm:pt-0">
+                <div className="flex items-center justify-between gap-4 border-t border-stone-line pt-3 sm:w-40 sm:flex-col sm:items-end sm:border-0 sm:pt-0">
                   <div className="text-right">
-                    <p className="text-xl font-extrabold text-slate-900">{inr(bus.fare)}</p>
-                    <p className="text-[11px] text-slate-400">per seat</p>
+                    <p className="num text-h3">{inr(bus.fare)}</p>
+                    <p className="muted mt-0.5 text-tiny">per seat</p>
                   </div>
                   <Link href={`/travel/bus/${bus.id}?date=${params.date}&passengers=${params.passengers}`}>
-                    <Button size="sm" className="sm:w-32">Select seats</Button>
+                    <Button variant="pri" size="sm" className="sm:w-32">Select seats</Button>
                   </Link>
                 </div>
               </div>

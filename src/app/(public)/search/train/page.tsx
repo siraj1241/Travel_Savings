@@ -1,18 +1,23 @@
 "use client";
 
-import { Suspense } from "react";
+import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { TrainFront, Clock, Info, UtensilsCrossed, SlidersHorizontal } from "lucide-react";
+import { TrainFront, Info, UtensilsCrossed, Search } from "lucide-react";
 import { api, qs } from "@/lib/api-client";
 import type { TrainSchedule } from "@/types";
-import { durationLabel, prettyTime, prettyDate } from "@/lib/format";
+import { durationLabel, prettyTime, prettyDate, cityDisplay } from "@/lib/format";
 import { CardSkeleton, EmptyState, ErrorState } from "@/components/ui/states";
 import { Button } from "@/components/ui/button";
-import { Select } from "@/components/ui/input";
 import { StatusBadge, Badge } from "@/components/ui/badge";
-import { useState } from "react";
+
+const SORT_OPTIONS = [
+  { value: "departure", label: "Departure" },
+  { value: "duration", label: "Fastest" },
+  { value: "price", label: "Cheapest" },
+  { value: "ontime", label: "On-time" },
+] as const;
 
 function TrainSearchInner() {
   const sp = useSearchParams();
@@ -34,104 +39,122 @@ function TrainSearchInner() {
   const trains = data?.data ?? [];
 
   return (
-    <div className="container-app py-6">
-      <div className="card mb-5 flex flex-wrap items-center justify-between gap-3 p-4">
-        <div>
-          <h1 className="flex items-center gap-2 text-lg font-extrabold text-slate-900">
-            <TrainFront className="h-5 w-5 text-brand-600" /> {params.from} → {params.to}
+    <div className="wrap py-6">
+      {/* Trip summary head */}
+      <div className="mcard mb-5 flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5">
+        <div className="min-w-0">
+          <h1 className="flex items-center gap-2 text-h2">
+            <TrainFront className="h-5 w-5 shrink-0 text-honey-600" />
+            <span>
+              {cityDisplay(params.from)} → {cityDisplay(params.to)}
+            </span>
           </h1>
-          <p className="mt-0.5 text-xs text-slate-500">{prettyDate(params.date)} · {params.passengers} passenger{params.passengers > 1 ? "s" : ""}</p>
+          <p className="muted mt-1 text-small">
+            <span className="num">{prettyDate(params.date)}</span> ·{" "}
+            <span className="num">{params.passengers}</span> passenger{params.passengers > 1 ? "s" : ""}
+          </p>
         </div>
-        <Link href="/"><Button variant="outline" size="sm">Modify search</Button></Link>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap gap-1 rounded-pill bg-stone-chip p-1" role="group" aria-label="Sort results by">
+            {SORT_OPTIONS.map((o) => (
+              <button
+                key={o.value}
+                type="button"
+                onClick={() => setSort(o.value)}
+                aria-pressed={sort === o.value}
+                className={`rounded-pill px-3.5 py-1.5 text-small font-semibold transition-colors ${
+                  sort === o.value ? "bg-paper-card text-ink shadow-card" : "text-ink-soft hover:text-ink"
+                }`}
+              >
+                {o.label}
+              </button>
+            ))}
+          </div>
+          <Link href="/">
+            <Button variant="out" size="sm">Modify search</Button>
+          </Link>
+        </div>
       </div>
 
       {/* Indicative-data notice — required honesty for train availability */}
-      <div className="mb-5 flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-xs leading-relaxed text-amber-800" role="note">
-        <Info className="mt-0.5 h-4 w-4 shrink-0" />
+      <div className="mb-5 flex items-start gap-2.5 rounded-field border border-honey-200 bg-honey-50 p-3.5 text-small leading-relaxed text-honey-900" role="note">
+        <Info className="mt-0.5 h-4 w-4 shrink-0 text-honey-600" />
         <p>
           <strong>Availability is indicative.</strong> Live seats and fares mirror the railway provider&apos;s feed; your ticket
           is only confirmed at charting. We never show made-up confirmation statuses.
         </p>
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-[260px_1fr]">
-        <aside className="card h-fit p-4 lg:sticky lg:top-20" aria-label="Filters">
-          <p className="flex items-center gap-1.5 text-sm font-bold text-slate-800">
-            <SlidersHorizontal className="h-4 w-4 text-slate-400" /> Filters
-          </p>
-          <div className="mt-4">
-            <Select label="Sort by" value={sort} onChange={(e) => setSort(e.target.value)}>
-              <option value="departure">Departure time</option>
-              <option value="duration">Duration (fastest)</option>
-              <option value="price">Cheapest class fare</option>
-              <option value="ontime">On-time rating</option>
-            </Select>
-          </div>
-        </aside>
-
-        <section className="space-y-3.5" aria-label="Train results">
-          {isLoading && [1, 2, 3].map((i) => <CardSkeleton key={i} />)}
-          {isError && <ErrorState message="We couldn't load trains right now." onRetry={() => refetch()} />}
-          {!isLoading && !isError && trains.length === 0 && (
-            <EmptyState
-              icon={<TrainFront className="h-6 w-6" />}
-              title="No trains for this date"
-              description="This route may not have trains on the selected weekday. Try another date or check buses."
-            />
-          )}
-          {trains.map((t) => {
-            const cheapest = t.classes.reduce((m, c) => (c.fare < m.fare ? c : m), t.classes[0]);
-            return (
-              <article key={t.id} className="card p-4 sm:p-5">
-                <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-                  <div className="flex-1">
-                    <div className="flex flex-wrap items-center gap-2.5">
-                      <h2 className="text-sm font-bold text-slate-900 sm:text-base">{t.name}</h2>
-                      <Badge variant="neutral" className="!bg-slate-50">#{t.number}</Badge>
-                      {t.pantry && <Badge variant="neutral" className="!bg-slate-50"><UtensilsCrossed className="h-3 w-3 text-slate-400" /> Pantry</Badge>}
-                      <Badge variant="info" className="!bg-emerald-50 !text-emerald-700">{t.onTimeRating}% on-time</Badge>
+      <section className="space-y-3.5" aria-label="Train results">
+        {isLoading && [1, 2, 3].map((i) => <CardSkeleton key={i} />)}
+        {isError && <ErrorState message="We couldn't load trains right now." onRetry={() => refetch()} />}
+        {!isLoading && !isError && trains.length === 0 && (
+          <EmptyState
+            icon={<Search className="h-6 w-6" />}
+            title="No trains for this date"
+            description="This route may not have trains on the selected weekday. Try another date or check buses."
+          />
+        )}
+        {trains.map((t) => {
+          const cheapest = t.classes.reduce((m, c) => (c.fare < m.fare ? c : m), t.classes[0]);
+          return (
+            <article key={t.id} className="mcard p-4 transition-shadow hover:shadow-lift sm:p-5">
+              <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h2 className="text-h4">{t.name}</h2>
+                    <Badge className="num">#{t.number}</Badge>
+                    {t.pantry && <Badge><UtensilsCrossed className="h-3 w-3" /> Pantry</Badge>}
+                    <Badge variant="success"><span className="num">{t.onTimeRating}%</span> on-time</Badge>
+                  </div>
+                  <div className="mt-4 flex items-center gap-3 sm:gap-6">
+                    <div className="min-w-20">
+                      <p className="num text-h3 leading-none">{prettyTime(t.departureTime)}</p>
+                      <p className="muted mt-1 truncate text-small"><span className="num">{t.fromCode}</span> · {cityDisplay(t.from)}</p>
                     </div>
-                    <div className="mt-3 flex items-center gap-4 sm:gap-6">
-                      <div>
-                        <p className="text-lg font-extrabold leading-none text-slate-900">{prettyTime(t.departureTime)}</p>
-                        <p className="mt-1 text-[11px] text-slate-400">{t.fromCode} · {t.from}</p>
-                      </div>
-                      <div className="flex flex-1 flex-col items-center">
-                        <p className="flex items-center gap-1 text-[11px] font-medium text-slate-400">
-                          <Clock className="h-3 w-3" /> {durationLabel(t.durationMinutes)}
-                        </p>
-                        <div className="mt-1 w-full max-w-32 border-t-2 border-dashed border-slate-200" aria-hidden />
-                      </div>
-                      <div>
-                        <p className="text-lg font-extrabold leading-none text-slate-900">{prettyTime(t.arrivalTime)}</p>
-                        <p className="mt-1 text-[11px] text-slate-400">{t.toCode} · {t.to}</p>
-                      </div>
+                    <div className="flex flex-1 flex-col items-center">
+                      <span className="num rounded-pill bg-stone-chip px-2.5 py-1 text-tiny font-semibold text-ink-soft">
+                        {durationLabel(t.durationMinutes)}
+                        {t.distanceKm ? ` · ${t.distanceKm} km` : ""}
+                      </span>
+                      <div className="mt-1.5 h-px w-full max-w-32 border-t-2 border-dotted border-stone-dark" aria-hidden />
                     </div>
-                    <div className="mt-3 flex items-center gap-1.5 text-[11px] text-slate-400">
-                      Runs: {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].filter((_, i) => t.daysRunning.includes(i)).join(" ")}
+                    <div className="min-w-20 text-right">
+                      <p className="num text-h3 leading-none">{prettyTime(t.arrivalTime)}</p>
+                      <p className="muted mt-1 truncate text-small"><span className="num">{t.toCode}</span> · {cityDisplay(t.to)}</p>
                     </div>
                   </div>
-                  <div className="flex flex-wrap gap-1.5 lg:max-w-56">
-                    {t.classes.map((c) => (
-                      <div key={c.code} className={`flex min-w-24 items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5 text-xs ${c.availability === "NOT_AVAILABLE" ? "border-slate-200 bg-slate-50 opacity-70" : "border-slate-200"}`}>
-                        <span className="font-bold text-slate-700">{c.code}</span>
-                        <span className="text-slate-400">₹{c.fare}</span>
-                        <StatusBadge status={c.availability} />
-                      </div>
-                    ))}
+                  <div className="mt-3 flex items-center gap-1.5 text-tiny text-ink-faint">
+                    Runs: {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].filter((_, i) => t.daysRunning.includes(i)).join(" ")}
                   </div>
                 </div>
-                <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
-                  <p className="text-xs text-slate-400">from <span className="font-extrabold text-slate-900">{`₹${cheapest.fare}`}</span> · indicative</p>
-                  <Link href={`/travel/train/${t.id}?date=${params.date}&class=${params.classCode}&passengers=${params.passengers}`}>
-                    <Button size="sm">View classes &amp; book</Button>
-                  </Link>
+                <div className="flex flex-wrap gap-1.5 lg:max-w-56">
+                  {t.classes.map((c) => (
+                    <div
+                      key={c.code}
+                      className={`flex min-w-24 items-center justify-between gap-2 rounded-field border px-2.5 py-1.5 text-small ${
+                        c.availability === "NOT_AVAILABLE" ? "border-stone-line bg-stone-chip/60 opacity-70" : "border-stone-line"
+                      }`}
+                    >
+                      <span className="num font-bold">{c.code}</span>
+                      <span className="num text-ink-soft">₹{c.fare}</span>
+                      <StatusBadge status={c.availability} />
+                    </div>
+                  ))}
                 </div>
-              </article>
-            );
-          })}
-        </section>
-      </div>
+              </div>
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-stone-line pt-3">
+                <p className="muted text-small">
+                  from <span className="num font-bold text-ink">₹{cheapest.fare}</span> · indicative until charting
+                </p>
+                <Link href={`/travel/train/${t.id}?date=${params.date}&class=${params.classCode}&passengers=${params.passengers}`}>
+                  <Button variant="pri" size="sm">Check classes</Button>
+                </Link>
+              </div>
+            </article>
+          );
+        })}
+      </section>
     </div>
   );
 }

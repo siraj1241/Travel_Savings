@@ -31,20 +31,20 @@ const SECTIONS = [
   },
   {
     title: "8. Contact",
-    body: "Privacy questions or data requests: care@travelsaver.example. We respond within 72 hours.",
+    body: "Privacy questions or data requests: care@meel.example. We respond within 72 hours.",
   },
 ];
 
 export default function PrivacyPage() {
   return (
-    <div className="container-app max-w-3xl py-12">
-      <h1 className="text-3xl font-extrabold tracking-tight text-slate-900">Privacy policy</h1>
-      <p className="mt-2 text-xs text-slate-400">Last updated: 1 December 2026</p>
+    <div className="wrap max-w-3xl py-12">
+      <h1 className="text-h1">Privacy policy</h1>
+      <p className="mt-2 num text-small text-ink-faint">Last updated: 1 December 2026</p>
       <div className="mt-8 space-y-6">
         {SECTIONS.map((s) => (
           <section key={s.title} className="card p-5">
-            <h2 className="text-sm font-bold text-slate-900">{s.title}</h2>
-            <p className="mt-2 text-sm leading-relaxed text-slate-500">{s.body}</p>
+            <h2 className="text-h4">{s.title}</h2>
+            <p className="mt-2 text-body leading-relaxed text-ink-soft">{s.body}</p>
           </section>
         ))}
       </div>

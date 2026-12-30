@@ -6,7 +6,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Bus, TrainFront, Plane, Car, Ticket, Ban, ArrowRight } from "lucide-react";
 import { api, qs } from "@/lib/api-client";
 import type { Booking } from "@/types";
-import { inr, prettyDate, prettyTime, modeLabel } from "@/lib/format";
+import { inr, prettyDate, prettyTime, modeLabel, cityDisplay } from "@/lib/format";
 import { Card } from "@/components/ui/card";
 import { StatusBadge } from "@/components/ui/badge";
 import { EmptyState, CardSkeleton, ErrorState } from "@/components/ui/states";
@@ -57,10 +57,13 @@ export default function MyBookingsPage() {
 
   return (
     <div className="space-y-5">
-      <h1 className="text-xl font-extrabold text-slate-900 sm:text-2xl">My bookings</h1>
+      <div>
+        <h1 className="text-h2 text-ink">My bookings</h1>
+        <p className="muted mt-1 text-body">Every bus, train, flight and car ride you&apos;ve booked, in one place.</p>
+      </div>
 
-      {/* Mode tabs */}
-      <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Travel mode">
+      {/* Mode tabs — segmented pills */}
+      <div className="flex gap-1 overflow-x-auto rounded-pill bg-stone-chip p-1 scrollbar-thin" role="tablist" aria-label="Travel mode">
         {MODES.map((m) => (
           <button
             key={m.id}
@@ -68,8 +71,8 @@ export default function MyBookingsPage() {
             aria-selected={mode === m.id}
             onClick={() => { setMode(m.id); setPage(1); }}
             className={clsx(
-              "flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-bold transition-all",
-              mode === m.id ? "bg-brand-600 text-white shadow-sm" : "bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50",
+              "flex shrink-0 items-center gap-1.5 rounded-pill px-3.5 py-2 text-small font-bold transition-all",
+              mode === m.id ? "bg-paper-card text-ink shadow-card" : "text-ink-soft hover:text-ink",
             )}
           >
             <m.icon className="h-4 w-4" /> {m.label}
@@ -84,9 +87,9 @@ export default function MyBookingsPage() {
           onChange={(e) => { setQ(e.target.value); setPage(1); }}
           placeholder="Search by reference, route…"
           aria-label="Search bookings"
-          className="input-base max-w-xs"
+          className="mfield max-w-xs"
         />
-        <select value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} aria-label="Status filter" className="input-base max-w-40 bg-slate-50">
+        <select value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} aria-label="Status filter" className="mfield max-w-40">
           {STATUSES.map((s) => <option key={s} value={s}>{s === "ALL" ? "All statuses" : s}</option>)}
         </select>
       </div>
@@ -98,39 +101,52 @@ export default function MyBookingsPage() {
           icon={<Ticket className="h-6 w-6" />}
           title="No bookings here"
           description={`No ${mode === "ALL" ? "" : mode.toLowerCase()} bookings match your filters yet.`}
-          action={<Link href="/search/bus"><Button size="sm" variant="secondary">Search buses</Button></Link>}
+          action={<Link href="/search/bus"><Button size="sm" variant="out">Search buses</Button></Link>}
         />
       )}
 
-      {bookings.map((b) => (
-        <Card key={b.ref} className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <p className="font-mono text-xs font-bold text-slate-400">{b.ref}</p>
-              <StatusBadge status={b.status} />
-              <StatusBadge status={b.paymentStatus} />
+      {bookings.map((b) => {
+        const Icon = MODES.find((m) => m.id === b.mode)?.icon ?? Ticket;
+        return (
+          <Card key={b.ref} padded className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex min-w-0 items-center gap-3.5">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-field bg-honey-100 text-honey-700">
+                <Icon className="h-5 w-5" />
+              </span>
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="num text-tiny font-bold text-ink-faint">{b.ref}</p>
+                  <StatusBadge status={b.status} />
+                  <StatusBadge status={b.paymentStatus} />
+                </div>
+                <p className="mt-1.5 text-h4 text-ink">
+                  {cityDisplay(b.from)} <span className="text-ink-faint">→</span> {cityDisplay(b.to)}{" "}
+                  <span className="text-small font-normal text-ink-faint">· {modeLabel(b.mode)}</span>
+                </p>
+                <p className="muted mt-0.5 truncate text-small">{b.title}</p>
+                <p className="num mt-1 text-small text-ink-soft">
+                  {prettyDate(b.travelDate)} · {prettyTime(b.departureTime)} · {b.passengers.length} passenger{b.passengers.length > 1 ? "s" : ""}
+                </p>
+              </div>
             </div>
-            <p className="mt-1.5 text-sm font-bold text-slate-900">{b.from} → {b.to} <span className="font-normal text-slate-400">· {modeLabel(b.mode)}</span></p>
-            <p className="mt-0.5 text-xs text-slate-500">{b.title}</p>
-            <p className="mt-1 text-xs text-slate-400">{prettyDate(b.travelDate)} · {prettyTime(b.departureTime)} · {b.passengers.length} passenger{b.passengers.length > 1 ? "s" : ""}</p>
-          </div>
-          <div className="flex shrink-0 items-center justify-between gap-3 sm:flex-col sm:items-end">
-            <p className="text-lg font-extrabold text-slate-900">{inr(b.amount)}</p>
-            <div className="flex gap-2">
-              {b.status === "PENDING" && b.paymentStatus === "PENDING" ? (
-                <Link href={`/booking/${b.ref}`}><Button size="sm">Complete payment</Button></Link>
-              ) : (
-                <Link href={`/booking/${b.ref}/success`}><Button size="sm" variant="outline">View ticket <ArrowRight className="h-3.5 w-3.5" /></Button></Link>
-              )}
-              {["PENDING", "CONFIRMED"].includes(b.status) && (
-                <Button size="sm" variant="ghost" className="!text-red-600" onClick={() => setCancelTarget(b)}>
-                  <Ban className="h-3.5 w-3.5" /> Cancel
-                </Button>
-              )}
+            <div className="flex shrink-0 items-center justify-between gap-3 sm:flex-col sm:items-end">
+              <p className="num text-h3 text-ink">{inr(b.amount)}</p>
+              <div className="flex gap-2">
+                {b.status === "PENDING" && b.paymentStatus === "PENDING" ? (
+                  <Link href={`/booking/${b.ref}`}><Button size="sm" variant="pri">Complete payment</Button></Link>
+                ) : (
+                  <Link href={`/booking/${b.ref}/success`}><Button size="sm" variant="out">View ticket <ArrowRight className="h-3.5 w-3.5" /></Button></Link>
+                )}
+                {["PENDING", "CONFIRMED"].includes(b.status) && (
+                  <Button size="sm" variant="danger" onClick={() => setCancelTarget(b)}>
+                    <Ban className="h-3.5 w-3.5" /> Cancel
+                  </Button>
+                )}
+              </div>
             </div>
-          </div>
-        </Card>
-      ))}
+          </Card>
+        );
+      })}
 
       <Pagination meta={data?.meta ?? null} onPage={setPage} />
 

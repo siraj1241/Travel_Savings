@@ -2,12 +2,14 @@ import { clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
 
 const styles = {
-  success: "bg-emerald-50 text-emerald-700",
-  warning: "bg-amber-50 text-amber-700",
-  error: "bg-red-50 text-red-700",
-  info: "bg-brand-50 text-brand-700",
-  neutral: "bg-slate-100 text-slate-600",
-  accent: "bg-accent-50 text-accent-700",
+  success: "bg-meel-emeraldSoft text-[#0b6b4f]",
+  warning: "bg-honey-100 text-honey-800",
+  error: "bg-meel-roseSoft text-[#a33]",
+  info: "bg-meel-skySoft text-[#1d4f91]",
+  neutral: "bg-stone-chip text-ink-soft",
+  violet: "bg-meel-violetSoft text-[#5b3bbf]",
+  /* accent — legacy alias used by older screens; renders as Meel honey. */
+  accent: "bg-honey-100 text-honey-800",
 } as const;
 
 export function Badge({
@@ -19,34 +21,34 @@ export function Badge({
   variant?: keyof typeof styles;
   className?: string;
 }) {
-  return <span className={twMerge(clsx("chip", styles[variant]), className)}>{children}</span>;
+  return <span className={twMerge(clsx("mbadge", styles[variant]), className)}>{children}</span>;
 }
 
-/** Status → badge variant mapping used across bookings and rides. */
+/** Status → Meel badge variant mapping for bookings / rides / payments. */
 export function StatusBadge({ status }: { status: string }) {
   const map: Record<string, keyof typeof styles> = {
     CONFIRMED: "success",
-    COMPLETED: "info",
-    PENDING: "warning",
+    COMPLETED: "success",
+    PAID: "success",
+    PROCESSED: "success",
+    ACTIVE: "success",
+    AVAILABLE: "success",
+    RESOLVED: "success",
     ACCEPTED: "info",
+    IN_PROGRESS: "info",
+    PUBLISHED: "success",
+    PENDING: "warning",
     RAC: "warning",
     WAITLIST: "warning",
+    FULL: "warning",
+    OPEN: "warning",
+    DRAFT: "neutral",
     REJECTED: "error",
     CANCELLED: "error",
     FAILED: "error",
-    PAID: "success",
-    REFUNDED: "info",
-    PUBLISHED: "success",
-    DRAFT: "neutral",
-    FULL: "warning",
-    AVAILABLE: "success",
     NOT_AVAILABLE: "error",
-    PROCESSED: "success",
-    ACTIVE: "success",
     SUSPENDED: "error",
-    OPEN: "warning",
-    IN_PROGRESS: "info",
-    RESOLVED: "success",
+    REFUNDED: "info",
   };
   return <Badge variant={map[status] ?? "neutral"}>{status.replaceAll("_", " ")}</Badge>;
 }

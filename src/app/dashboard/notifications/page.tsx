@@ -4,7 +4,6 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Bell, CheckCheck } from "lucide-react";
 import { api } from "@/lib/api-client";
 import type { AppNotification } from "@/types";
-import { Card, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { EmptyState, CardSkeleton, ErrorState } from "@/components/ui/states";
 import { toast } from "@/components/ui/toast-store";
@@ -36,9 +35,12 @@ export default function NotificationsPage() {
   return (
     <div className="max-w-3xl space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl font-extrabold text-slate-900 sm:text-2xl">Notifications</h1>
+        <div>
+          <h1 className="text-h2 text-ink">Notifications</h1>
+          <p className="muted mt-1 text-body">Booking updates, ride requests and refund alerts land here.</p>
+        </div>
         {(data?.unread ?? 0) > 0 && (
-          <Button size="sm" variant="outline" onClick={() => markAll.mutate()} loading={markAll.isPending}>
+          <Button size="sm" variant="out" onClick={() => markAll.mutate()} loading={markAll.isPending}>
             <CheckCheck className="h-4 w-4" /> Mark all read
           </Button>
         )}
@@ -56,20 +58,20 @@ export default function NotificationsPage() {
             key={n.id}
             onClick={() => !n.read && markOne.mutate(n.id)}
             className={clsx(
-              "card block w-full text-left transition-colors",
-              !n.read ? "border-brand-200 bg-brand-50/40" : "",
+              "mcard block w-full p-4 text-left transition-colors",
+              !n.read ? "border-honey-200 bg-honey-50/60" : "",
             )}
           >
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-sm font-bold text-slate-800">{n.title}</p>
-                <p className="mt-1 text-sm leading-relaxed text-slate-500">{n.body}</p>
+                <p className="text-body font-bold text-ink">{n.title}</p>
+                <p className="mt-1 text-body leading-relaxed text-ink-soft">{n.body}</p>
               </div>
-              <span className="shrink-0 text-[11px] text-slate-400">{prettyDateTime(n.createdAt)}</span>
+              <span className="num shrink-0 text-tiny text-ink-faint">{prettyDateTime(n.createdAt)}</span>
             </div>
             <div className="mt-2 flex items-center gap-2">
-              <span className="chip bg-slate-100 text-slate-500">{n.type}</span>
-              {!n.read && <span className="chip bg-brand-600 text-white">New</span>}
+              <span className="mbadge bg-stone-chip text-ink-soft">{n.type}</span>
+              {!n.read && <span className="mbadge bg-honey-400 text-ink">New</span>}
             </div>
           </button>
         ))}

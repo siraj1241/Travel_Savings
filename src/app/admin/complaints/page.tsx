@@ -38,17 +38,17 @@ export default function AdminComplaintsPage() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <h1 className="text-xl font-extrabold text-slate-900 sm:text-2xl">Complaint management</h1>
-        <select value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} aria-label="Status filter" className="input-base max-w-40 bg-slate-50">
+        <h1 className="text-h2">Complaint management</h1>
+        <select value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} aria-label="Status filter" className="mfield max-w-40 bg-paper-deep">
           {["ALL", "OPEN", "IN_PROGRESS", "RESOLVED"].map((s) => <option key={s}>{s === "ALL" ? "All statuses" : s}</option>)}
         </select>
       </div>
 
       <AdminTable columns={["Subject", "From", "Category", "Status", "Received", "Action"]} loading={isLoading} empty={complaints.length === 0}>
         {complaints.map((c) => (
-          <tr key={c.id} className="cursor-pointer transition-colors hover:bg-slate-50" onClick={() => setActive(c)}>
-            <Td><span className="font-bold text-slate-800">{c.subject}</span></Td>
-            <Td>{c.name}<br /><span className="text-[11px] text-slate-400">{c.email}</span></Td>
+          <tr key={c.id} className="cursor-pointer transition-colors hover:bg-paper-deep" onClick={() => setActive(c)}>
+            <Td><span className="font-bold text-ink">{c.subject}</span></Td>
+            <Td>{c.name}<br /><span className="text-tiny text-ink-faint">{c.email}</span></Td>
             <Td>{c.category}</Td>
             <Td><StatusBadge status={c.status} /></Td>
             <Td>{prettyDateTime(c.createdAt)}</Td>
@@ -73,7 +73,7 @@ export default function AdminComplaintsPage() {
         {active && (
           <Card className="!border-0 !p-0 !shadow-none" hoverable={false} padded={false}>
             <CardHeader title={`${active.name} · ${active.email}`} subtitle={`${active.category} · ${prettyDateTime(active.createdAt)}`} />
-            <p className="text-sm leading-relaxed text-slate-600">{active.message}</p>
+            <p className="text-body leading-relaxed text-ink-soft">{active.message}</p>
           </Card>
         )}
       </Modal>

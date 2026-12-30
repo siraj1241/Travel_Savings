@@ -1,21 +1,32 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { Plane, Briefcase, Info, ArrowRight, X } from "lucide-react";
+import { Plane, Briefcase, Info, ArrowRight, ArrowLeft, ArrowUp, X } from "lucide-react";
 import { api } from "@/lib/api-client";
 import type { FlightDetail, Booking } from "@/types";
-import { inr, prettyTime, prettyDate, durationLabel } from "@/lib/format";
+import { inr, prettyTime, prettyDate, durationLabel, cityDisplay } from "@/lib/format";
 import { useAuthStore } from "@/store/auth-store";
 import { ErrorState, Skeleton } from "@/components/ui/states";
 import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/input";
-import { Card } from "@/components/ui/card";
+import { Card, CardHead } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "@/components/ui/toast-store";
 import { clsx } from "clsx";
+
+/** Fare-summary row — muted label left, dotted leader, value right. */
+function FareRow({ label, children }: { label: ReactNode; children: ReactNode }) {
+  return (
+    <div className="flex items-baseline gap-2">
+      <dt className="muted shrink-0">{label}</dt>
+      <span className="flex-1 border-b border-dotted border-stone-dark/60" aria-hidden />
+      <dd className="shrink-0 text-right font-semibold text-ink">{children}</dd>
+    </div>
+  );
+}
 
 interface PaxRow {
   name: string;
@@ -86,55 +97,74 @@ function FlightDetailInner() {
     if (Object.keys(e).length === 0) book.mutate();
   }
 
-  if (isError) return <div className="container-app py-10"><ErrorState message="This flight is no longer available." onRetry={() => refetch()} /></div>;
+  if (isError) return <div className="wrap msec"><ErrorState message="This flight is no longer available." onRetry={() => refetch()} /></div>;
 
   return (
-    <div className="container-app py-6">
+    <div className="wrap msec">
       {isLoading || !flight ? (
         <Skeleton className="h-96" />
       ) : (
         <>
-          <div className="card mb-5 flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5">
-            <div>
-              <h1 className="flex items-center gap-2 text-lg font-extrabold text-slate-900">
-                <Plane className="h-5 w-5 text-brand-600" /> {flight.airline} {flight.flightNumber}
-              </h1>
-              <p className="mt-1 text-xs text-slate-500">
-                {prettyDate(date)} · {flight.from} ({flight.fromCode}) {prettyTime(flight.departureTime)} → {flight.to} ({flight.toCode}) {prettyTime(flight.arrivalTime)} · {durationLabel(flight.durationMinutes)} · {cabin.toLowerCase()}
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <Badge variant="neutral" className="!bg-slate-50"><Briefcase className="h-3 w-3 text-slate-400" /> Cabin {flight.baggage.cabin} · Check-in {flight.baggage.checkIn}</Badge>
-              <Badge variant={fare!.seatsLeft > 6 ? "success" : "warning"}>{fare!.seatsLeft} left at this fare</Badge>
+          {/* Head block */}
+          <div className="mb-6">
+            <button
+              type="button"
+              onClick={() => router.back()}
+              className="inline-flex items-center gap-1 text-small font-bold text-ink-soft transition-colors hover:text-ink"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" aria-hidden /> Back to results
+            </button>
+            <h1 className="mt-3 flex flex-wrap items-center gap-2 text-h2 text-ink">
+              <Plane className="h-6 w-6 shrink-0 text-honey-600" aria-hidden /> {flight.airline}{" "}
+              <span className="num text-h3 font-bold text-ink-faint">{flight.flightNumber}</span>
+            </h1>
+            <p className="muted mt-1 text-small">
+              <span className="num">{prettyDate(date)}</span> · {cityDisplay(flight.from)} (<span className="num">{flight.fromCode}</span>){" "}
+              <span className="num">{prettyTime(flight.departureTime)}</span> → {cityDisplay(flight.to)} (<span className="num">{flight.toCode}</span>){" "}
+              <span className="num">{prettyTime(flight.arrivalTime)}</span> · <span className="num">{durationLabel(flight.durationMinutes)}</span> · {cabin.toLowerCase()}
+            </p>
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <Badge variant="neutral">
+                <Briefcase className="h-3 w-3" aria-hidden /> Cabin <span className="num">{flight.baggage.cabin}</span> · Check-in <span className="num">{flight.baggage.checkIn}</span>
+              </Badge>
+              <Badge variant={fare!.seatsLeft > 6 ? "success" : "warning"}>
+                <span className="num">{fare!.seatsLeft}</span> left at this fare
+              </Badge>
             </div>
           </div>
 
-          <div className="grid gap-5 lg:grid-cols-[1fr_360px]">
+          <div className="grid gap-5 lg:grid-cols-[1fr_340px]">
             <div className="space-y-5">
               {/* Seat selection */}
-              <Card>
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="text-sm font-bold text-slate-900">Seat selection <span className="font-medium text-slate-400">({seats.length}/{rows.length})</span></h2>
-                  {seats.length > 0 && (
-                    <button onClick={() => setSeats([])} className="flex items-center gap-1 text-xs font-semibold text-slate-400 hover:text-red-500">
-                      <X className="h-3.5 w-3.5" /> Clear
-                    </button>
-                  )}
-                </div>
+              <Card className="p-5">
+                <CardHead
+                  title="Seat selection"
+                  action={
+                    <div className="flex items-center gap-3">
+                      {seats.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => setSeats([])}
+                          className="flex items-center gap-1 text-small font-semibold text-ink-faint transition-colors hover:text-meel-rose"
+                        >
+                          <X className="h-3.5 w-3.5" aria-hidden /> Clear
+                        </button>
+                      )}
+                      <span className="num text-small font-bold text-ink-soft">{seats.length}/{rows.length}</span>
+                    </div>
+                  }
+                />
                 {flight.seats ? (
                   <>
-                    <div className="mt-3 flex flex-wrap gap-3 text-[11px] text-slate-500">
-                      <span className="flex items-center gap-1.5"><span className="h-3.5 w-3.5 rounded border-2 border-slate-300" /> Standard</span>
-                      <span className="flex items-center gap-1.5"><span className="h-3.5 w-3.5 rounded border-2 border-accent-400 bg-accent-50" /> Premium (+fee)</span>
-                      <span className="flex items-center gap-1.5"><span className="h-3.5 w-3.5 rounded border-2 border-slate-400 bg-slate-400" /> Taken</span>
-                    </div>
-                    <div className="mt-5 overflow-x-auto scrollbar-thin">
-                      <div className="mx-auto w-fit rounded-2xl border-2 border-slate-200 p-4">
-                        <p className="mb-3 text-center text-lg" aria-hidden>✈️ nose ↑</p>
+                    <div className="mt-2 overflow-x-auto scrollbar-thin">
+                      <div className="mx-auto w-fit rounded-card border border-stone-line bg-paper-deep/50 p-4">
+                        <p className="mb-3 flex items-center justify-center gap-1.5 text-small font-semibold text-ink-faint" aria-hidden>
+                          <Plane className="h-4 w-4 rotate-90" /> nose <ArrowUp className="h-3 w-3" />
+                        </p>
                         <div className="space-y-1.5">
                           {Array.from(new Set(flight.seats.map((s) => s.row))).map((rowNum) => (
                             <div key={rowNum} className="flex items-center gap-1.5">
-                              <span className="w-6 text-right text-[10px] font-bold text-slate-300">{rowNum}</span>
+                              <span className="num w-6 text-right text-[10px] font-bold text-ink-faint">{rowNum}</span>
                               {flight.seats!.filter((s) => s.row === rowNum).map((s) => (
                                 <button
                                   key={s.id}
@@ -143,37 +173,44 @@ function FlightDetailInner() {
                                   aria-label={`Seat ${s.number}${s.legroom ? ", extra legroom" : ""}${s.window ? ", window" : ""}, ₹${s.extraFee} fee`}
                                   aria-pressed={seats.includes(s.number)}
                                   className={clsx(
-                                    "h-8 w-8 rounded-md border-2 text-[9px] font-bold transition-all",
-                                    s.status === "OCCUPIED" && "cursor-not-allowed border-slate-400 bg-slate-400 text-white opacity-60",
-                                    s.status === "AVAILABLE" && s.extraFee === 0 && "border-slate-300 bg-white text-slate-500 hover:border-brand-500",
-                                    s.status === "PREMIUM" && "border-accent-400 bg-accent-50 text-accent-700 hover:border-accent-600",
-                                    seats.includes(s.number) && "border-brand-500 bg-brand-100 text-brand-700 ring-2 ring-brand-200",
+                                    "h-8 w-8 rounded-field border text-[9px] font-bold transition-all",
+                                    s.status === "OCCUPIED" && "cursor-not-allowed border-stone-line bg-stone-chip text-ink-faint",
+                                    s.status === "AVAILABLE" && s.extraFee === 0 && "border-stone-dark bg-paper-card text-ink-soft hover:border-honey-500 hover:bg-honey-50",
+                                    s.status === "PREMIUM" && "border-honey-300 bg-honey-100 text-honey-800 hover:border-honey-500",
+                                    seats.includes(s.number) && "border-honey-500 bg-honey-400 text-ink",
                                   )}
                                 >
-                                  {s.number}
+                                  <span className="num">{s.number}</span>
                                 </button>
                               ))}
-                              {rowNum === 12 && <span className="ml-2 text-[9px] font-bold text-emerald-500">← exit row</span>}
+                              {rowNum === 12 && <span className="ml-2 text-[9px] font-bold text-meel-emerald" aria-hidden>← exit row</span>}
                             </div>
                           ))}
                         </div>
                       </div>
                     </div>
+                    <div className="mt-4 flex flex-wrap gap-3 text-tiny text-ink-soft">
+                      <span className="flex items-center gap-1.5"><span className="h-3.5 w-3.5 rounded-field border border-stone-dark bg-paper-card" aria-hidden /> Standard</span>
+                      <span className="flex items-center gap-1.5"><span className="h-3.5 w-3.5 rounded-field border border-honey-300 bg-honey-100" aria-hidden /> Premium (+fee)</span>
+                      <span className="flex items-center gap-1.5"><span className="h-3.5 w-3.5 rounded-field border border-stone-line bg-stone-chip" aria-hidden /> Taken</span>
+                    </div>
                   </>
                 ) : (
-                  <p className="mt-3 rounded-xl border border-dashed border-slate-300 p-4 text-xs leading-relaxed text-slate-500">
+                  <p className="rounded-field border border-dashed border-stone-dark bg-paper-deep/40 p-4 text-small leading-relaxed text-ink-soft">
                     <strong>{flight.airline}</strong> assigns seats at check-in for this fare — seat selection isn&apos;t available yet.
                   </p>
                 )}
               </Card>
 
               {/* Passengers */}
-              <Card>
-                <h2 className="mb-4 text-sm font-bold text-slate-900">Traveller details</h2>
+              <Card className="p-5">
+                <CardHead title="Traveller details" />
                 <div className="space-y-4">
                   {rows.map((r, i) => (
-                    <div key={i} className="rounded-xl border border-slate-100 p-3.5">
-                      <p className="mb-3 text-xs font-bold uppercase tracking-wide text-slate-400">Traveller {i + 1}</p>
+                    <div key={i} className="rounded-field border border-stone-line p-3.5">
+                      <p className="mb-3 text-tiny font-bold uppercase tracking-wide text-ink-faint">
+                        Traveller <span className="num">{i + 1}</span>
+                      </p>
                       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                         <Input label="Full name" placeholder="As per government ID" value={r.name} onChange={(e) => setRows(rows.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} error={errors[`name${i}`]} />
                         <Input label="Age" type="number" min={12} max={110} value={r.age} onChange={(e) => setRows(rows.map((x, j) => (j === i ? { ...x, age: e.target.value } : x)))} error={errors[`age${i}`]} />
@@ -200,35 +237,41 @@ function FlightDetailInner() {
               </Card>
             </div>
 
-            {/* Summary */}
+            {/* Fare summary */}
             <aside className="h-fit lg:sticky lg:top-20">
-              <Card className="border-brand-200">
-                <h2 className="text-sm font-bold text-slate-900">Fare summary</h2>
-                <dl className="mt-4 space-y-2.5 text-xs">
-                  <div className="flex justify-between"><dt className="text-slate-500">Base fare × {rows.length}</dt><dd className="font-semibold text-slate-800">{inr(fare!.base * rows.length)}</dd></div>
-                  <div className="flex justify-between"><dt className="text-slate-500">Taxes &amp; fees</dt><dd className="font-semibold text-slate-800">{inr(fare!.taxes * rows.length)}</dd></div>
+              <Card className="p-5">
+                <CardHead title="Fare summary" />
+                <dl className="space-y-2.5 text-small">
+                  <FareRow label={<>Base fare × <span className="num">{rows.length}</span></>}>
+                    <span className="num">{inr(fare!.base * rows.length)}</span>
+                  </FareRow>
+                  <FareRow label="Taxes & fees">
+                    <span className="num">{inr(fare!.taxes * rows.length)}</span>
+                  </FareRow>
                   {seatFee > 0 && (
-                    <div className="flex justify-between"><dt className="text-slate-500">Seat fees ({seats.join(", ")})</dt><dd className="font-semibold text-slate-800">{inr(seatFee)}</dd></div>
+                    <FareRow label={<>Seat fees (<span className="num">{seats.join(", ")}</span>)</>}>
+                      <span className="num">{inr(seatFee)}</span>
+                    </FareRow>
                   )}
                 </dl>
-                <div className="mt-4 border-t border-slate-100 pt-3">
-                  <div className="flex items-baseline justify-between">
-                    <span className="text-sm font-semibold text-slate-700">Total</span>
-                    <span className="text-2xl font-extrabold text-slate-900">{inr(total)}</span>
+                <div className="mt-4 border-t-2 border-stone-dark pt-3">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="text-h4 font-bold text-ink">Total</span>
+                    <span className="num text-h3 font-extrabold text-ink">{inr(total)}</span>
                   </div>
-                  <p className="mt-1 text-[11px] text-slate-400">{cabin.toLowerCase()} · baggage included as shown</p>
+                  <p className="mt-1 text-tiny text-ink-faint">{cabin.toLowerCase()} · baggage included as shown</p>
                 </div>
                 {!user ? (
                   <Link href={`/login?next=/travel/flight/${id}?date=${date}&cabin=${cabin}&passengers=${paxCount}`}>
-                    <Button block variant="secondary" className="mt-4">Sign in to book</Button>
+                    <Button block size="lg" variant="out" className="mt-4">Sign in to book</Button>
                   </Link>
                 ) : (
-                  <Button block className="mt-4" onClick={submit} loading={book.isPending}>
-                    Continue to payment <ArrowRight className="h-4 w-4" />
+                  <Button block size="lg" variant="pri" className="mt-4" onClick={submit} loading={book.isPending}>
+                    Continue to booking <ArrowRight className="h-4 w-4" aria-hidden />
                   </Button>
                 )}
-                <p className="mt-3 flex items-start gap-1.5 text-center text-[11px] leading-relaxed text-slate-400">
-                  <Info className="h-3 w-3 shrink-0" /> Fare is held 15 minutes; the booking confirms only after verified payment.
+                <p className="mt-3 flex items-start gap-1.5 text-tiny leading-relaxed text-ink-faint">
+                  <Info className="mt-0.5 h-3 w-3 shrink-0" aria-hidden /> Fare is held 15 minutes; the booking confirms only after verified payment.
                 </p>
               </Card>
             </aside>

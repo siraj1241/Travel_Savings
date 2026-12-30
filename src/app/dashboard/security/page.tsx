@@ -97,49 +97,52 @@ export default function SecurityPage() {
 
   return (
     <div className="max-w-2xl space-y-5">
-      <h1 className="flex items-center gap-2 text-xl font-extrabold text-slate-900 sm:text-2xl">
-        <ShieldCheck className="h-6 w-6 text-brand-600" /> Security settings
-      </h1>
+      <div>
+        <h1 className="flex items-center gap-2 text-h2 text-ink">
+          <ShieldCheck className="h-6 w-6 text-honey-600" /> Security settings
+        </h1>
+        <p className="muted mt-1 text-body">Password, passkeys and App Lock — every door to your account, controlled by you.</p>
+      </div>
 
       {/* Change password */}
-      <Card>
+      <Card padded>
         <CardHeader title="Change password" subtitle="Rotates your sessions — you'll sign in again everywhere" />
         <form onSubmit={form.handleSubmit((v) => changePassword.mutate(v))} className="space-y-4" noValidate>
           <Input label="Current password" type="password" autoComplete="current-password" error={form.formState.errors.currentPassword?.message} {...form.register("currentPassword")} />
           <Input label="New password" type="password" autoComplete="new-password" hint="8+ chars with upper, lower and a number" error={form.formState.errors.newPassword?.message} {...form.register("newPassword")} />
-          <Button type="submit" loading={changePassword.isPending}><KeyRound className="h-4 w-4" /> Update password</Button>
+          <Button type="submit" variant="pri" loading={changePassword.isPending}><KeyRound className="h-4 w-4" /> Update password</Button>
         </form>
       </Card>
 
       <BiometricCard onForget={(d) => setForgetTarget(d)} />
 
       {/* Sessions */}
-      <Card>
+      <Card padded>
         <CardHeader title="Active sessions" subtitle="JWT sessions with hashed, rotating refresh tokens" />
-        <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-100 p-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-field border border-stone-line p-3.5">
           <div className="flex items-center gap-3">
-            <Lock className="h-5 w-5 text-emerald-500" />
-            <p className="text-sm text-slate-600">Sign out from all devices</p>
+            <Lock className="h-5 w-5 text-meel-emerald" />
+            <p className="text-body text-ink-soft">Sign out from all devices</p>
           </div>
-          <Button size="sm" variant="secondary" onClick={() => setLogoutAllOpen(true)}><LogOut className="h-3.5 w-3.5" /> Sign out all</Button>
+          <Button size="sm" variant="out" onClick={() => setLogoutAllOpen(true)}><LogOut className="h-3.5 w-3.5" /> Sign out all</Button>
         </div>
       </Card>
 
       {/* Danger zone */}
-      <Card className="border-red-200">
+      <Card padded className="border-meel-rose/40">
         <CardHeader title="Danger zone" subtitle="These actions affect your entire account" />
         <div className="space-y-2.5">
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50/60 p-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-field border border-honey-200 bg-honey-50/60 p-3.5">
             <div className="flex items-center gap-3">
-              <UserX className="h-5 w-5 text-amber-500" />
-              <p className="text-sm text-amber-800">Deactivate account — hides your profile until you sign in again</p>
+              <UserX className="h-5 w-5 text-honey-600" />
+              <p className="text-body text-honey-800">Deactivate account — hides your profile until you sign in again</p>
             </div>
-            <Button size="sm" variant="secondary" onClick={() => setDeactivateOpen(true)}>Deactivate</Button>
+            <Button size="sm" variant="out" onClick={() => setDeactivateOpen(true)}>Deactivate</Button>
           </div>
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50/60 p-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-field border border-meel-rose/40 bg-meel-roseSoft/60 p-3.5">
             <div className="flex items-center gap-3">
-              <Trash2 className="h-5 w-5 text-red-500" />
-              <p className="text-sm text-red-700">Delete account permanently — requires no active bookings</p>
+              <Trash2 className="h-5 w-5 text-meel-rose" />
+              <p className="text-body text-[#a33]">Delete account permanently — requires no active bookings</p>
             </div>
             <Button size="sm" variant="danger" onClick={() => setDeleteOpen(true)}>Delete</Button>
           </div>
@@ -217,39 +220,39 @@ function BiometricCard({ onForget }: { onForget: (device: { id: string; label: s
   });
 
   return (
-    <Card>
+    <Card padded>
       <CardHeader title="Biometric sign-in & App Lock" subtitle="Fingerprint / Face ID — the private key never leaves your device" />
       <div className="space-y-3">
         {supported === false && (
-          <p className="rounded-xl border border-dashed border-slate-300 p-3 text-xs text-slate-500">
+          <p className="rounded-field border border-dashed border-stone-dark p-3 text-small text-ink-soft">
             This browser doesn&apos;t support device biometrics (WebAuthn). Passwords and JWT sessions continue to work.
           </p>
         )}
 
         {/* Enrollment */}
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-100 p-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-field border border-stone-line p-3.5">
           <div className="flex items-center gap-3">
-            <Fingerprint className="h-5 w-5 text-brand-600" />
+            <Fingerprint className="h-5 w-5 text-honey-600" />
             <div>
-              <p className="text-sm font-bold text-slate-800">Enroll this device</p>
-              <p className="text-xs text-slate-400">Enables passwordless sign-in with biometrics</p>
+              <p className="text-body font-bold text-ink">Enroll this device</p>
+              <p className="text-small text-ink-faint">Enables passwordless sign-in with biometrics</p>
             </div>
           </div>
-          <Button size="sm" onClick={() => enrollMutation.mutate()} loading={enrollMutation.isPending} disabled={supported === false}>
+          <Button size="sm" variant="pri" onClick={() => enrollMutation.mutate()} loading={enrollMutation.isPending} disabled={supported === false}>
             <Fingerprint className="h-4 w-4" /> Set up
           </Button>
         </div>
 
         {/* App Lock */}
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-100 p-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-field border border-stone-line p-3.5">
           <div className="flex items-center gap-3">
-            <Smartphone className="h-5 w-5 text-accent-600" />
+            <Smartphone className="h-5 w-5 text-honey-600" />
             <div>
-              <p className="text-sm font-bold text-slate-800">App Lock</p>
-              <p className="text-xs text-slate-400">Ask for fingerprint / face every time the app opens</p>
+              <p className="text-body font-bold text-ink">App Lock</p>
+              <p className="text-small text-ink-faint">Ask for fingerprint / face every time the app opens</p>
             </div>
           </div>
-          <label className={clsx("relative inline-flex h-7 w-12 cursor-pointer items-center rounded-full transition-colors", appLock ? "bg-brand-600" : "bg-slate-300")}>
+          <label className={clsx("relative inline-flex h-7 w-12 cursor-pointer items-center rounded-pill transition-colors", appLock ? "bg-honey-400" : "bg-stone-dark")}>
             <input
               type="checkbox"
               className="sr-only"
@@ -261,34 +264,36 @@ function BiometricCard({ onForget }: { onForget: (device: { id: string; label: s
                 toast.success(e.target.checked ? "App Lock enabled 🔒" : "App Lock disabled", e.target.checked ? "You'll be asked for your fingerprint next time you open the app." : undefined);
               }}
             />
-            <span className={clsx("absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-all", appLock ? "left-6" : "left-1")} />
+            <span className={clsx("absolute top-1 h-5 w-5 rounded-pill bg-paper-card shadow transition-all", appLock ? "left-6" : "left-1")} />
           </label>
         </div>
 
         {/* Enrolled devices */}
         <div>
-          <p className="label flex items-center gap-1.5"><CheckCircle2 className="h-3.5 w-3.5" /> Enrolled devices</p>
+          <p className="mfield-label flex items-center gap-1.5"><CheckCircle2 className="h-3.5 w-3.5" /> Enrolled devices</p>
           {isLoading ? (
-            <div className="h-12 animate-pulse rounded-xl bg-slate-100" />
+            <div className="h-12 animate-pulse rounded-field bg-stone-chip" />
           ) : (devices ?? []).length === 0 ? (
-            <p className="rounded-xl border border-dashed border-slate-300 p-3 text-xs text-slate-400">
+            <p className="rounded-field border border-dashed border-stone-dark p-3 text-small text-ink-faint">
               No devices enrolled yet — tap “Set up” and follow your device prompt.
             </p>
           ) : (
             <div className="space-y-2">
               {(devices ?? []).map((d) => (
-                <div key={d.id} className="flex items-center justify-between rounded-xl border border-slate-100 p-3">
-                  <div className="flex items-center gap-2.5">
-                    <Smartphone className="h-4 w-4 text-slate-400" />
-                    <div>
-                      <p className="text-xs font-bold text-slate-700">{d.label}</p>
-                      <p className="text-[11px] text-slate-400">
+                <div key={d.id} className="mcard flex items-center justify-between gap-3 p-3">
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-field bg-honey-50 text-honey-600">
+                      <Fingerprint className="h-4 w-4" />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="truncate text-small font-bold text-ink">{d.label}</p>
+                      <p className="text-tiny text-ink-faint">
                         {d.deviceType === "singleDevice" ? "This device only" : "Synced with your account"} · enrolled{" "}
-                        {new Date(d.createdAt).toLocaleDateString("en-IN")}
+                        <span className="num">{new Date(d.createdAt).toLocaleDateString("en-IN")}</span>
                       </p>
                     </div>
                   </div>
-                  <Button size="sm" variant="ghost" className="!text-red-600" onClick={() => onForget(d)} aria-label={`Remove ${d.label}`}>
+                  <Button size="sm" variant="danger" onClick={() => onForget(d)} aria-label={`Remove ${d.label}`}>
                     <Trash2 className="h-3.5 w-3.5" />
                   </Button>
                 </div>

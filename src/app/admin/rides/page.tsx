@@ -51,23 +51,23 @@ export default function AdminRidesPage() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-xl font-extrabold text-slate-900 sm:text-2xl">Ride management</h1>
+      <h1 className="text-h2">Ride management</h1>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <select value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} aria-label="Status filter" className="input-base max-w-44 bg-slate-50">
+        <select value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} aria-label="Status filter" className="mfield max-w-44 bg-paper-deep">
           {["ALL", "PUBLISHED", "FULL", "CANCELLED", "COMPLETED"].map((s) => <option key={s}>{s === "ALL" ? "All statuses" : s}</option>)}
         </select>
-        <p className="text-xs text-slate-400">Verified partner rides run on recurring schedules; user-published rides are one-off.</p>
+        <p className="text-small text-ink-faint">Verified partner rides run on recurring schedules; user-published rides are one-off.</p>
       </div>
 
       <AdminTable columns={["Route", "Driver", "Departure", "Price", "Seats", "Bookings", "Status", "Actions"]} loading={isLoading} empty={rides.length === 0}>
         {rides.map((r) => (
-          <tr key={r.id} className="transition-colors hover:bg-slate-50">
+          <tr key={r.id} className="transition-colors hover:bg-paper-deep">
             <Td>{r.from} → {r.to}</Td>
             <Td>
               {r.driverName}<br />
               <Badge variant={r.source === "verified-partner" ? "info" : "neutral"} className="mt-1">{r.source === "verified-partner" ? "partner" : "user"}</Badge>
             </Td>
-            <Td>{r.date === "recurring" ? "Recurring" : r.date}<br /><span className="text-[11px] text-slate-400">{r.departureTime}</span></Td>
+            <Td>{r.date === "recurring" ? "Recurring" : r.date}<br /><span className="text-tiny text-ink-faint">{r.departureTime}</span></Td>
             <Td>{inr(r.pricePerSeat)}</Td>
             <Td>{r.seatsTotal}</Td>
             <Td>{r.bookings}</Td>

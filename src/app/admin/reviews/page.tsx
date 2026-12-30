@@ -38,18 +38,18 @@ export default function AdminReviewsPage() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <h1 className="text-xl font-extrabold text-slate-900 sm:text-2xl">Review moderation</h1>
-        <p className="text-xs text-slate-400">Auto-flagged reviews are highlighted for a closer look.</p>
+        <h1 className="text-h2">Review moderation</h1>
+        <p className="text-small text-ink-faint">Auto-flagged reviews are highlighted for a closer look.</p>
       </div>
 
       <AdminTable columns={["Ride", "Author", "Rating", "Comment", "Flagged", "When", "Action"]} loading={isLoading} empty={reviews.length === 0}>
         {reviews.map((r) => (
-          <tr key={r.id} className="transition-colors hover:bg-slate-50">
+          <tr key={r.id} className="transition-colors hover:bg-paper-deep">
             <Td mono>{r.rideId}</Td>
             <Td>{r.authorName}</Td>
             <Td>
-              <span className="flex items-center gap-1 font-bold text-amber-500">
-                <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" /> {r.rating}
+              <span className="flex items-center gap-1 font-bold text-honey-500">
+                <Star className="h-3.5 w-3.5 fill-honey-400 text-honey-400" /> {r.rating}
               </span>
             </Td>
             <Td><span className="line-clamp-2 max-w-72">{r.comment ?? "—"}</span></Td>

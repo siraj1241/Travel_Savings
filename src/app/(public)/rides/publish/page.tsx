@@ -127,12 +127,12 @@ function PublishInner() {
   })();
 
   return (
-    <div className="container-app max-w-3xl py-6">
+    <div className="wrap max-w-3xl py-8 sm:py-10">
       <div className="mb-6">
-        <h1 className="flex items-center gap-2 text-xl font-extrabold text-slate-900">
-          <Car className="h-6 w-6 text-accent-500" /> Publish a ride
+        <h1 className="flex items-center gap-2 text-h2">
+          <Car className="h-6 w-6 text-honey-500" /> Publish a ride
         </h1>
-        <p className="mt-1 text-sm text-slate-500">
+        <p className="mt-1.5 text-body text-ink-soft">
           {user?.phoneVerified ? "Keep 100% of the seat price — we charge zero commission." : "Verify your phone number from your profile before publishing."}
         </p>
       </div>
@@ -147,15 +147,15 @@ function PublishInner() {
               aria-current={i === step ? "step" : undefined}
               className={clsx(
                 "flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 text-xs font-extrabold transition-all",
-                i < step && "border-brand-600 bg-brand-600 text-white",
-                i === step && "border-brand-600 bg-white text-brand-600 ring-4 ring-brand-100",
-                i > step && "border-slate-200 bg-white text-slate-300",
+                i < step && "border-honey-500 bg-honey-400 text-ink",
+                i === step && "border-honey-500 bg-paper-card text-ink ring-4 ring-honey-100",
+                i > step && "border-stone-dark bg-paper-card text-ink-faint",
               )}
             >
               {i < step ? <Check className="h-4 w-4" /> : i + 1}
             </button>
-            <span className={clsx("ml-2 hidden text-xs font-semibold sm:block", i === step ? "text-slate-800" : "text-slate-400")}>{s.title}</span>
-            {i < STEPS.length - 1 && <div className={clsx("mx-3 h-0.5 flex-1 rounded", i < step ? "bg-brand-600" : "bg-slate-200")} aria-hidden />}
+            <span className={clsx("ml-2 hidden text-xs font-semibold sm:block", i === step ? "text-ink" : "text-ink-faint")}>{s.title}</span>
+            {i < STEPS.length - 1 && <div className={clsx("mx-3 h-0.5 flex-1 rounded", i < step ? "bg-honey-400" : "bg-stone-chip")} aria-hidden />}
           </li>
         ))}
       </ol>
@@ -164,7 +164,7 @@ function PublishInner() {
         {/* STEP 1 — Route */}
         {step === 0 && (
           <div className="space-y-4 animate-fade-in">
-            <h2 className="text-sm font-bold text-slate-900">Where are you driving?</h2>
+            <h2 className="text-h3">Where are you driving?</h2>
             <div className="grid gap-4 sm:grid-cols-2">
               <CityInput label="Starting location" listId="pub-from" options={CITIES.map((c) => c.name)} placeholder="e.g. Bangalore" error={errors.from} value={w.from} onChange={(e) => setW({ ...w, from: e.target.value })} />
               <CityInput label="Destination" listId="pub-to" options={CITIES.map((c) => c.name)} placeholder="e.g. Chennai" error={errors.to} value={w.to} onChange={(e) => setW({ ...w, to: e.target.value })} />
@@ -174,13 +174,13 @@ function PublishInner() {
                 <p className="label !mb-0">Pickup points, stops &amp; drops</p>
                 <button
                   onClick={() => setW({ ...w, stops: [...w.stops, { name: "", kind: "PICKUP", minutesFromStart: "30" }] })}
-                  className="flex items-center gap-1 rounded-lg bg-brand-50 px-2.5 py-1.5 text-xs font-bold text-brand-700 transition-colors hover:bg-brand-100"
+                  className="flex items-center gap-1 rounded-field bg-honey-100 px-2.5 py-1.5 text-small font-bold text-honey-800 transition-colors hover:bg-honey-200"
                 >
                   <Plus className="h-3.5 w-3.5" /> Add point
                 </button>
               </div>
               {w.stops.length === 0 && (
-                <p className="mt-2 rounded-xl border border-dashed border-slate-300 p-3 text-xs leading-relaxed text-slate-400">
+                <p className="mt-2 rounded-field border border-dashed border-stone-dark p-3 text-small leading-relaxed text-ink-faint">
                   Optional but powerful — riders filter by pickup points like “Silk Board” or “Vellore bypass”.
                 </p>
               )}
@@ -190,13 +190,13 @@ function PublishInner() {
                     <input
                       placeholder="Point name"
                       aria-label={`Stop ${i + 1} name`}
-                      className="input-base flex-1"
+                      className="mfield flex-1"
                       value={s.name}
                       onChange={(e) => setW({ ...w, stops: w.stops.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)) })}
                     />
                     <select
                       aria-label={`Stop ${i + 1} type`}
-                      className="input-base w-32 bg-slate-50"
+                      className="mfield w-32 bg-paper-deep"
                       value={s.kind}
                       onChange={(e) => setW({ ...w, stops: w.stops.map((x, j) => (j === i ? { ...x, kind: e.target.value as WizardState["stops"][number]["kind"] } : x)) })}
                     >
@@ -208,14 +208,14 @@ function PublishInner() {
                       type="number"
                       min={0}
                       aria-label={`Stop ${i + 1} minutes from start`}
-                      className="input-base w-28"
+                      className="mfield num w-28"
                       value={s.minutesFromStart}
                       onChange={(e) => setW({ ...w, stops: w.stops.map((x, j) => (j === i ? { ...x, minutesFromStart: e.target.value } : x)) })}
                     />
                     <button
                       onClick={() => setW({ ...w, stops: w.stops.filter((_, j) => j !== i) })}
                       aria-label={`Remove stop ${i + 1}`}
-                      className="rounded-xl p-2.5 text-slate-400 transition-colors hover:bg-red-50 hover:text-red-500"
+                      className="rounded-field p-2.5 text-ink-faint transition-colors hover:bg-meel-roseSoft hover:text-meel-rose"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
@@ -229,15 +229,15 @@ function PublishInner() {
         {/* STEP 2 — Travel & vehicle */}
         {step === 1 && (
           <div className="space-y-4 animate-fade-in">
-            <h2 className="text-sm font-bold text-slate-900">When, how long, and what you drive</h2>
+            <h2 className="text-h3">When, how long, and what you drive</h2>
             <div className="grid gap-4 sm:grid-cols-4">
               <CityInput label="Travel date" type="date" min={todayISO()} error={errors.date} value={w.date} onChange={(e) => setW({ ...w, date: e.target.value })} />
               <CityInput label="Departure" type="time" error={errors.departureTime} value={w.departureTime} onChange={(e) => setW({ ...w, departureTime: e.target.value })} />
               <Input label="Trip minutes" type="number" min={15} error={errors.durationMinutes} hint={`Arrives ~${estArrival}`} value={w.durationMinutes} onChange={(e) => setW({ ...w, durationMinutes: e.target.value })} />
               <Input label="Distance (km)" type="number" min={1} error={errors.distanceKm} value={w.distanceKm} onChange={(e) => setW({ ...w, distanceKm: e.target.value })} />
             </div>
-            <div className="border-t border-slate-100 pt-4">
-              <h3 className="mb-3 text-xs font-bold uppercase tracking-wide text-slate-400">Vehicle information</h3>
+            <div className="border-t border-stone-line pt-4">
+              <h3 className="mb-3 text-tiny font-bold uppercase tracking-[0.08em] text-ink-faint">Vehicle information</h3>
               <div className="grid gap-4 sm:grid-cols-3">
                 <Input label="Make" placeholder="Maruti / Honda…" error={errors.make} value={w.vehicle.make} onChange={(e) => setW({ ...w, vehicle: { ...w.vehicle, make: e.target.value } })} />
                 <Input label="Model" placeholder="Swift / City…" error={errors.model} value={w.vehicle.model} onChange={(e) => setW({ ...w, vehicle: { ...w.vehicle, model: e.target.value } })} />
@@ -246,8 +246,8 @@ function PublishInner() {
                 <Select label="Body type" value={w.vehicle.type} onChange={(e) => setW({ ...w, vehicle: { ...w.vehicle, type: e.target.value as WizardState["vehicle"]["type"] } })}>
                   {["Hatchback", "Sedan", "SUV", "MUV", "Luxury"].map((t) => <option key={t}>{t}</option>)}
                 </Select>
-                <label className="mt-6 flex items-center gap-2.5 text-sm font-semibold text-slate-700">
-                  <input type="checkbox" className="h-4 w-4 accent-brand-600" checked={w.vehicle.ac} onChange={(e) => setW({ ...w, vehicle: { ...w.vehicle, ac: e.target.checked } })} />
+                <label className="mt-6 flex items-center gap-2.5 text-body font-semibold text-ink-soft">
+                  <input type="checkbox" className="h-4 w-4 accent-honey-500" checked={w.vehicle.ac} onChange={(e) => setW({ ...w, vehicle: { ...w.vehicle, ac: e.target.checked } })} />
                   Air-conditioned
                 </label>
               </div>
@@ -258,7 +258,7 @@ function PublishInner() {
         {/* STEP 3 — Seats & price */}
         {step === 2 && (
           <div className="space-y-4 animate-fade-in">
-            <h2 className="text-sm font-bold text-slate-900">Offer your seats</h2>
+            <h2 className="text-h3">Offer your seats</h2>
             <div className="grid gap-4 sm:grid-cols-3">
               <Input label="Seats offered" type="number" min={1} max={6} error={errors.seatsTotal} value={w.seatsTotal} onChange={(e) => setW({ ...w, seatsTotal: e.target.value })} />
               <Input label="Price per seat (₹)" type="number" min={50} error={errors.pricePerSeat} value={w.pricePerSeat} onChange={(e) => setW({ ...w, pricePerSeat: e.target.value })} />
@@ -266,7 +266,7 @@ function PublishInner() {
                 {[0, 1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n} bag{n !== 1 ? "s" : ""}</option>)}
               </Select>
             </div>
-            <div className="flex items-center gap-3 rounded-xl bg-emerald-50 p-4 text-sm text-emerald-800">
+            <div className="flex items-center gap-3 rounded-field bg-meel-emeraldSoft p-4 text-body text-[#0b6b4f]">
               <IndianRupee className="h-5 w-5" />
               <p>
                 You keep <strong>100%</strong> of every seat — {w.seatsTotal || 0} × {inr(Number(w.pricePerSeat) || 0)} could earn you{" "}
@@ -279,7 +279,7 @@ function PublishInner() {
         {/* STEP 4 — Preferences */}
         {step === 3 && (
           <div className="space-y-4 animate-fade-in">
-            <h2 className="text-sm font-bold text-slate-900">Set the ground rules</h2>
+            <h2 className="text-h3">Set the ground rules</h2>
             <div className="grid gap-3 sm:grid-cols-2">
               <Toggle label="Smoking allowed" value={w.preferences.smoking} onChange={(v) => setW({ ...w, preferences: { ...w.preferences, smoking: v } })} />
               <Toggle label="Pets welcome" value={w.preferences.pets} onChange={(v) => setW({ ...w, preferences: { ...w.preferences, pets: v } })} />
@@ -305,8 +305,8 @@ function PublishInner() {
         {/* STEP 5 — Review */}
         {step === 4 && (
           <div className="space-y-4 animate-fade-in">
-            <h2 className="text-sm font-bold text-slate-900">Review everything &amp; go live</h2>
-            <dl className="grid gap-3 rounded-xl bg-slate-50 p-4 text-xs sm:grid-cols-2">
+            <h2 className="text-h3">Review everything &amp; go live</h2>
+            <dl className="grid gap-3 rounded-field bg-paper-deep p-4 text-small sm:grid-cols-2">
               <Row k="Route" v={`${w.from} → ${w.to}`} />
               <Row k="Date & departure" v={`${w.date} at ${w.departureTime}`} />
               <Row k="Arrival (est.)" v={estArrival} />
@@ -320,8 +320,8 @@ function PublishInner() {
               {w.stops.length > 0 && <Row k="Stops" v={w.stops.map((s) => s.name).join(", ")} />}
               {w.preferences.additionalInstructions && <Row k="Instructions" v={w.preferences.additionalInstructions} />}
             </dl>
-            <p className="flex items-start gap-2 text-xs leading-relaxed text-slate-500">
-              <Info className="mt-0.5 h-4 w-4 shrink-0 text-brand-500" />
+            <p className="flex items-start gap-2 text-small leading-relaxed text-ink-soft">
+              <Info className="mt-0.5 h-4 w-4 shrink-0 text-honey-600" />
               Publishing makes the ride searchable immediately. You can edit, cancel or mark it complete from
               Dashboard → Published rides.
             </p>
@@ -329,7 +329,7 @@ function PublishInner() {
         )}
 
         {/* Nav */}
-        <div className="mt-6 flex items-center justify-between border-t border-slate-100 pt-4">
+        <div className="mt-6 flex items-center justify-between border-t border-stone-line pt-4">
           <Button variant="ghost" size="sm" onClick={() => setStep((s) => Math.max(s - 1, 0))} disabled={step === 0}>
             <ChevronLeft className="h-4 w-4" /> Back
           </Button>
@@ -343,7 +343,7 @@ function PublishInner() {
                 <Button variant="secondary" size="sm" onClick={() => publish.mutate(true)} loading={publish.isPending}>
                   Save as draft
                 </Button>
-                <Button size="sm" variant="accent" onClick={() => publish.mutate(false)} loading={publish.isPending}>
+                <Button size="sm" variant="pri" onClick={() => publish.mutate(false)} loading={publish.isPending}>
                   <Check className="h-4 w-4" /> Publish ride
                 </Button>
               </>
@@ -357,12 +357,12 @@ function PublishInner() {
 
 function Toggle({ label, value, onChange, hint }: { label: string; value: boolean; onChange: (v: boolean) => void; hint?: string }) {
   return (
-    <label className={clsx("flex cursor-pointer items-center justify-between gap-3 rounded-xl border-2 p-3.5 transition-all", value ? "border-brand-500 bg-brand-50/50" : "border-slate-200")}>
+    <label className={clsx("flex cursor-pointer items-center justify-between gap-3 rounded-xl border-2 p-3.5 transition-all", value ? "border-honey-400 bg-honey-50/60" : "border-stone-line")}>
       <span>
-        <span className="block text-sm font-bold text-slate-800">{label}</span>
-        {hint && <span className="block text-[11px] text-slate-400">{hint}</span>}
+        <span className="block text-body font-bold text-ink">{label}</span>
+        {hint && <span className="block text-tiny text-ink-faint">{hint}</span>}
       </span>
-      <span className={clsx("relative h-6 w-11 rounded-full transition-colors", value ? "bg-brand-600" : "bg-slate-300")} aria-hidden>
+      <span className={clsx("relative h-6 w-11 rounded-full transition-colors", value ? "bg-honey-400" : "bg-stone-dark")} aria-hidden>
         <input type="checkbox" className="sr-only" checked={value} onChange={(e) => onChange(e.target.checked)} />
         <span className={clsx("absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all", value ? "left-[22px]" : "left-0.5")} />
       </span>
@@ -373,8 +373,8 @@ function Toggle({ label, value, onChange, hint }: { label: string; value: boolea
 function Row({ k, v }: { k: string; v: string }) {
   return (
     <div>
-      <dt className="font-medium text-slate-400">{k}</dt>
-      <dd className="mt-0.5 font-semibold text-slate-800">{v}</dd>
+      <dt className="font-medium text-ink-faint">{k}</dt>
+      <dd className="mt-0.5 font-semibold text-ink">{v}</dd>
     </div>
   );
 }

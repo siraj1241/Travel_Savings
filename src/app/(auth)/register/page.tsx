@@ -23,6 +23,19 @@ const schema = z.object({
     .regex(/[0-9]/, "Add a number"),
 });
 
+const STRENGTH_LABELS = ["Too short", "Weak", "Getting there", "Good", "Strong"];
+
+/** Presentational strength score 0-4 — mirrors the schema checks, drives only the meter. */
+function passwordStrength(pw: string): number {
+  if (!pw) return 0;
+  let score = 0;
+  if (pw.length >= 8) score++;
+  if (/[A-Z]/.test(pw) && /[a-z]/.test(pw)) score++;
+  if (/\d/.test(pw)) score++;
+  if (/[^A-Za-z0-9]/.test(pw) || pw.length >= 12) score++;
+  return score;
+}
+
 export default function RegisterPage() {
   const router = useRouter();
   const form = useForm<z.infer<typeof schema>>({
@@ -41,6 +54,9 @@ export default function RegisterPage() {
     }
   }
 
+  const password = form.watch("password");
+  const strength = passwordStrength(password);
+
   return (
     <AuthShell
       title="Create your account"
@@ -48,7 +64,7 @@ export default function RegisterPage() {
       footer={
         <>
           Already registered?{" "}
-          <Link href="/login" className="font-semibold text-brand-600 hover:underline">
+          <Link href="/login" className="font-semibold text-honey-600 hover:underline">
             Sign in
           </Link>
         </>
@@ -59,13 +75,23 @@ export default function RegisterPage() {
         <Input label="Email" type="email" placeholder="you@example.com" autoComplete="email" error={form.formState.errors.email?.message} {...form.register("email")} />
         <Input label="Mobile number" placeholder="+919812345678" hint="Used for ride bookings and driver contact" error={form.formState.errors.phone?.message} {...form.register("phone")} />
         <Input label="Password" type="password" placeholder="Min 8 chars with Aa1" autoComplete="new-password" error={form.formState.errors.password?.message} {...form.register("password")} />
-        <Button type="submit" block loading={form.formState.isSubmitting}>
+        {password && (
+          <div className="-mt-2 flex items-center gap-2.5" aria-hidden>
+            <div className="flex flex-1 gap-1.5">
+              {[0, 1, 2, 3].map((i) => (
+                <span key={i} className={`h-1.5 flex-1 rounded-pill ${i < strength ? "bg-honey-400" : "bg-stone-chip"}`} />
+              ))}
+            </div>
+            <span className="text-tiny font-semibold text-ink-faint">{STRENGTH_LABELS[strength]}</span>
+          </div>
+        )}
+        <Button type="submit" variant="pri" block loading={form.formState.isSubmitting}>
           Create account
         </Button>
-        <p className="text-center text-[11px] leading-relaxed text-slate-400">
+        <p className="text-center text-tiny leading-relaxed text-ink-faint">
           By continuing you agree to our{" "}
-          <Link href="/terms" className="underline">Terms</Link> and{" "}
-          <Link href="/privacy" className="underline">Privacy Policy</Link>.
+          <Link href="/terms" className="text-ink-soft underline transition-colors hover:text-ink">Terms</Link> and{" "}
+          <Link href="/privacy" className="text-ink-soft underline transition-colors hover:text-ink">Privacy Policy</Link>.
         </p>
       </form>
     </AuthShell>

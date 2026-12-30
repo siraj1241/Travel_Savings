@@ -47,7 +47,7 @@ function ResetForm() {
       title="Choose a new password"
       subtitle="For your security, every other signed-in device will be logged out."
       footer={
-        <Link href="/login" className="font-semibold text-brand-600 hover:underline">
+        <Link href="/login" className="font-semibold text-honey-600 hover:underline">
           ← Back to sign in
         </Link>
       }
@@ -55,7 +55,7 @@ function ResetForm() {
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4" noValidate>
         <Input label="New password" type="password" autoComplete="new-password" error={form.formState.errors.password?.message} {...form.register("password")} />
         <Input label="Confirm password" type="password" autoComplete="new-password" error={form.formState.errors.confirm?.message} {...form.register("confirm")} />
-        <Button type="submit" block loading={form.formState.isSubmitting}>
+        <Button type="submit" variant="pri" block loading={form.formState.isSubmitting}>
           Update password
         </Button>
       </form>

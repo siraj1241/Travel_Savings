@@ -37,9 +37,9 @@ export default function ContactPage() {
   }
 
   return (
-    <div className="container-app max-w-4xl py-12">
-      <h1 className="text-3xl font-extrabold tracking-tight text-slate-900">Contact us</h1>
-      <p className="mt-2 max-w-xl text-sm leading-relaxed text-slate-500">
+    <div className="wrap max-w-4xl msec">
+      <h1 className="text-h1">Contact us</h1>
+      <p className="mt-2 max-w-xl text-body leading-relaxed text-ink-soft">
         Booking trouble, refund questions, partnership ideas — real humans read every message, 24×7.
       </p>
 
@@ -69,31 +69,31 @@ export default function ContactPage() {
 
         <div className="space-y-3.5">
           <Card className="flex gap-3 p-4">
-            <Phone className="h-5 w-5 shrink-0 text-brand-600" />
+            <Phone className="h-5 w-5 shrink-0 text-honey-600" />
             <div>
-              <p className="text-sm font-bold text-slate-800">24×7 helpline</p>
-              <p className="text-xs text-slate-500">+91 80-4000-1234</p>
+              <p className="text-body font-bold text-ink">24×7 helpline</p>
+              <p className="text-small text-ink-soft">+91 80-4000-1234</p>
             </div>
           </Card>
           <Card className="flex gap-3 p-4">
-            <Mail className="h-5 w-5 shrink-0 text-brand-600" />
+            <Mail className="h-5 w-5 shrink-0 text-honey-600" />
             <div>
-              <p className="text-sm font-bold text-slate-800">Email</p>
-              <p className="text-xs text-slate-500">care@travelsaver.example</p>
+              <p className="text-body font-bold text-ink">Email</p>
+              <p className="text-small text-ink-soft">care@meel.example</p>
             </div>
           </Card>
           <Card className="flex gap-3 p-4">
-            <MapPin className="h-5 w-5 shrink-0 text-brand-600" />
+            <MapPin className="h-5 w-5 shrink-0 text-honey-600" />
             <div>
-              <p className="text-sm font-bold text-slate-800">Office</p>
-              <p className="text-xs text-slate-500">Koramangala, Bengaluru 560034</p>
+              <p className="text-body font-bold text-ink">Office</p>
+              <p className="text-small text-ink-soft">Koramangala, Bengaluru 560034</p>
             </div>
           </Card>
           <Card className="flex gap-3 p-4">
-            <Clock className="h-5 w-5 shrink-0 text-brand-600" />
+            <Clock className="h-5 w-5 shrink-0 text-honey-600" />
             <div>
-              <p className="text-sm font-bold text-slate-800">Response time</p>
-              <p className="text-xs text-slate-500">Under 24 hours, usually much faster</p>
+              <p className="text-body font-bold text-ink">Response time</p>
+              <p className="text-small text-ink-soft">Under 24 hours, usually much faster</p>
             </div>
           </Card>
         </div>

@@ -22,15 +22,15 @@ export default function AdminRefundsPage() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <h1 className="text-xl font-extrabold text-slate-900 sm:text-2xl">Refund management</h1>
-        <select value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} aria-label="Status filter" className="input-base max-w-40 bg-slate-50">
+        <h1 className="text-h2">Refund management</h1>
+        <select value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} aria-label="Status filter" className="mfield max-w-40 bg-paper-deep">
           {["ALL", "PENDING", "PROCESSED", "FAILED"].map((s) => <option key={s}>{s === "ALL" ? "All statuses" : s}</option>)}
         </select>
       </div>
 
       <AdminTable columns={["Refund ID", "Booking", "Payment", "Amount", "Reason", "Status", "Date"]} loading={isLoading} empty={refunds.length === 0}>
         {refunds.map((r) => (
-          <tr key={r.id} className="transition-colors hover:bg-slate-50">
+          <tr key={r.id} className="transition-colors hover:bg-paper-deep">
             <Td mono>{r.id}</Td>
             <Td mono>{r.bookingRef}</Td>
             <Td mono>{r.paymentId}</Td>

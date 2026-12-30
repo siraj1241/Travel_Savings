@@ -6,11 +6,11 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { MessageSquare, Send } from "lucide-react";
 import { api } from "@/lib/api-client";
 import type { RideBooking, RideMessage } from "@/types";
+import { cityDisplay, prettyDateTime, timeAgo } from "@/lib/format";
 import { Card } from "@/components/ui/card";
 import { EmptyState, CardSkeleton, ErrorState } from "@/components/ui/states";
 import { StatusBadge } from "@/components/ui/badge";
 import { toast } from "@/components/ui/toast-store";
-import { prettyDateTime, timeAgo } from "@/lib/format";
 import { clsx } from "clsx";
 
 interface Thread {
@@ -65,7 +65,10 @@ function MessagesInner() {
 
   return (
     <div className="space-y-5">
-      <h1 className="text-xl font-extrabold text-slate-900 sm:text-2xl">Messages</h1>
+      <div>
+        <h1 className="text-h2 text-ink">Messages</h1>
+        <p className="muted mt-1 text-body">Chats with your drivers and co-travellers — no phone numbers shared.</p>
+      </div>
 
       {threadsLoading && <CardSkeleton />}
       {!threadsLoading && list.length === 0 && (
@@ -87,52 +90,57 @@ function MessagesInner() {
                 onClick={() => setActiveThread(t.bookingId)}
                 aria-current={activeThread === t.bookingId}
                 className={clsx(
-                  "w-full rounded-xl border-2 p-3 text-left transition-colors",
-                  activeThread === t.bookingId ? "border-brand-500 bg-brand-50/50" : "border-slate-200 bg-white hover:border-brand-200",
+                  "w-full rounded-field border p-3 text-left transition-colors",
+                  activeThread === t.bookingId
+                    ? "border-l-2 border-l-honey-400 bg-honey-50"
+                    : "border-stone-line bg-paper-card hover:bg-honey-50/50",
                 )}
               >
-                <p className="flex items-center justify-between text-sm font-bold text-slate-800">
-                  {t.withUser} <StatusBadge status={t.status} />
+                <p className="flex items-center justify-between gap-2 text-body font-bold text-ink">
+                  <span className="truncate">{t.withUser}</span> <StatusBadge status={t.status} />
                 </p>
-                <p className="mt-0.5 text-xs text-slate-400">{t.rideLabel}</p>
-                <p className="mt-1.5 line-clamp-1 text-xs text-slate-500">{t.lastMessage}</p>
-                <p className="mt-1 text-[10px] text-slate-400">{timeAgo(t.lastAt)}</p>
+                <p className="mt-0.5 truncate text-small text-ink-faint">{t.rideLabel}</p>
+                <p className="mt-1.5 line-clamp-1 text-small text-ink-soft">{t.lastMessage}</p>
+                <p className="num mt-1 text-tiny text-ink-faint">{timeAgo(t.lastAt)}</p>
               </button>
             ))}
           </div>
 
           {/* Chat panel */}
-          <Card padded={false} className="flex min-h-[28rem] flex-col overflow-hidden">
+          <Card flush className="flex min-h-[28rem] flex-col">
             {!activeThread ? (
-              <div className="flex flex-1 items-center justify-center text-sm text-slate-400">Pick a conversation</div>
+              <div className="flex flex-1 items-center justify-center text-body text-ink-faint">Pick a conversation</div>
             ) : detailLoading ? (
               <div className="flex flex-1 items-center justify-center">
-                <span className="h-6 w-6 animate-spin rounded-full border-2 border-slate-300 border-t-brand-600" role="status" />
+                <span className="h-6 w-6 animate-spin rounded-pill border-2 border-stone-dark border-t-honey-500" role="status" />
               </div>
             ) : isError ? (
               <div className="p-4"><ErrorState message="Could not load this conversation." /></div>
             ) : detail ? (
               <>
-                <div className="border-b border-slate-200 bg-slate-50 px-4 py-3">
-                  <p className="text-sm font-bold text-slate-800">{detail.counterpart}</p>
-                  <p className="text-xs text-slate-400">
-                    {detail.booking.pickupPoint.split(",")[0]} → {detail.booking.dropPoint.split(",")[0]} · {detail.booking.seats} seat{detail.booking.seats > 1 ? "s" : ""}
+                <div className="border-b border-stone-line bg-paper-deep px-4 py-3">
+                  <p className="text-body font-bold text-ink">{detail.counterpart}</p>
+                  <p className="num mt-0.5 text-small text-ink-soft">
+                    {cityDisplay(detail.booking.pickupPoint.split(",")[0])} → {cityDisplay(detail.booking.dropPoint.split(",")[0])} ·{" "}
+                    {detail.booking.seats} seat{detail.booking.seats > 1 ? "s" : ""}
                   </p>
                 </div>
-                <div ref={scroller} className="flex-1 space-y-3 overflow-y-auto bg-slate-50/50 p-4 scrollbar-thin">
+                <div ref={scroller} className="flex-1 space-y-3 overflow-y-auto bg-paper-deep/40 p-4 scrollbar-thin">
                   {detail.messages.length === 0 && (
-                    <p className="py-8 text-center text-sm text-slate-400">Say hi and coordinate your pickup 👋</p>
+                    <p className="py-8 text-center text-body text-ink-faint">Say hi and coordinate your pickup 👋</p>
                   )}
                   {detail.messages.map((m) => (
                     <div key={m.id} className={clsx("flex", m.senderName === detail.counterpart ? "justify-start" : "justify-end")}>
                       <div
                         className={clsx(
-                          "max-w-[75%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed",
-                          m.senderName === detail.counterpart ? "rounded-bl-md border border-slate-200 bg-white" : "rounded-br-md bg-brand-600 text-white",
+                          "max-w-[75%] px-3.5 py-2.5 text-body leading-relaxed",
+                          m.senderName === detail.counterpart
+                            ? "rounded-tl-[16px] rounded-tr-[16px] rounded-bl-[4px] rounded-br-[16px] border border-stone-line bg-paper-card"
+                            : "rounded-tl-[16px] rounded-tr-[16px] rounded-bl-[16px] rounded-br-[4px] bg-ink text-paper-card",
                         )}
                       >
                         <p className="whitespace-pre-wrap">{m.text}</p>
-                        <p className={clsx("mt-1 text-[10px]", m.senderName === detail.counterpart ? "text-slate-400" : "text-brand-100")}>
+                        <p className={clsx("num mt-1 text-tiny", m.senderName === detail.counterpart ? "text-ink-faint" : "text-paper-card/70")}>
                           {prettyDateTime(m.createdAt)}
                         </p>
                       </div>
@@ -144,7 +152,7 @@ function MessagesInner() {
                     e.preventDefault();
                     if (input.trim()) send.mutate(input.trim());
                   }}
-                  className="flex items-end gap-2 border-t border-slate-200 p-3"
+                  className="flex items-end gap-2 border-t border-stone-line p-3"
                 >
                   <textarea
                     value={input}
@@ -158,13 +166,13 @@ function MessagesInner() {
                     rows={1}
                     placeholder="Type a message…"
                     aria-label="Message"
-                    className="max-h-24 flex-1 resize-none rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100"
+                    className="mfield max-h-24 flex-1 resize-none"
                   />
                   <button
                     type="submit"
                     disabled={!input.trim() || send.isPending}
                     aria-label="Send"
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-white transition-colors hover:bg-brand-700 disabled:opacity-40"
+                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-field bg-honey-400 text-ink shadow-card transition-colors hover:bg-honey-300 disabled:opacity-40"
                   >
                     <Send className="h-4 w-4" />
                   </button>

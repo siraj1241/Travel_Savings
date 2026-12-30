@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { api } from "@/lib/api-client";
@@ -15,6 +15,13 @@ function VerifyOtpForm() {
   const prefill = params.get("otp") ?? "";
   const [digits, setDigits] = useState<string[]>(prefill ? prefill.split("") : Array(6).fill(""));
   const [busy, setBusy] = useState(false);
+  const [secondsLeft, setSecondsLeft] = useState(30);
+
+  useEffect(() => {
+    if (secondsLeft <= 0) return;
+    const t = setTimeout(() => setSecondsLeft((s) => s - 1), 1000);
+    return () => clearTimeout(t);
+  }, [secondsLeft]);
 
   function setDigit(i: number, v: string) {
     const clean = v.replace(/\D/g, "");
@@ -55,6 +62,7 @@ function VerifyOtpForm() {
       const data = await api.post<{ devOtp?: string }>("/auth/resend-otp", { email, purpose: "EMAIL" });
       toast.success("New OTP sent", data.devOtp ? `Your OTP: ${data.devOtp}` : "Check your inbox");
       if (data.devOtp) setDigits(data.devOtp.split(""));
+      setSecondsLeft(30);
     } catch (err) {
       toast.error("Could not resend", err instanceof Error ? err.message : undefined);
     }
@@ -65,8 +73,18 @@ function VerifyOtpForm() {
       title="Verify your email"
       subtitle={`We sent a 6-digit code to ${email || "your email"}. Enter it below to activate bookings.`}
       footer={
-        <button onClick={resend} className="font-semibold text-brand-600 hover:underline">
-          Didn&apos;t get the code? Resend
+        <button
+          onClick={resend}
+          disabled={secondsLeft > 0}
+          className="font-semibold text-honey-600 hover:underline disabled:cursor-not-allowed disabled:text-ink-faint disabled:hover:no-underline"
+        >
+          {secondsLeft > 0 ? (
+            <>
+              Resend available in <span className="num">0:{String(secondsLeft).padStart(2, "0")}</span>
+            </>
+          ) : (
+            "Didn't get the code? Resend"
+          )}
         </button>
       }
     >
@@ -83,14 +101,14 @@ function VerifyOtpForm() {
             inputMode="numeric"
             maxLength={1}
             aria-label={`Digit ${i + 1}`}
-            className="input-base h-14 text-center text-xl font-bold tracking-widest"
+            className="mfield num h-14 text-center text-xl font-bold tracking-widest"
           />
         ))}
       </div>
-      <Button block className="mt-5" onClick={verify} loading={busy}>
+      <Button variant="pri" block className="mt-5" onClick={verify} loading={busy}>
         Verify email
       </Button>
-      <p className="mt-4 text-center text-sm text-slate-500">
+      <p className="mt-4 text-center text-body text-ink-faint">
         <Link href="/login" className="hover:underline">Skip for now</Link> — you can verify any time from your profile.
       </p>
     </AuthShell>

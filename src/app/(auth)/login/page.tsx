@@ -28,6 +28,7 @@ function LoginForm() {
   const next = params.get("next");
   const [bioAvailable, setBioAvailable] = useState(false);
   const [bioBusy, setBioBusy] = useState(false);
+  const [remember, setRemember] = useState(false);
 
   useEffect(() => {
     biometricSupport().then((s) => setBioAvailable(s.platformAvailable));
@@ -69,8 +70,8 @@ function LoginForm() {
       subtitle="Sign in to book tickets, manage rides and see your trips."
       footer={
         <>
-          New to TravelSaver?{" "}
-          <Link href="/register" className="font-semibold text-brand-600 hover:underline">
+          New here?{" "}
+          <Link href="/register" className="font-semibold text-honey-600 hover:underline">
             Create an account
           </Link>
         </>
@@ -79,12 +80,22 @@ function LoginForm() {
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4" noValidate>
         <Input label="Email" type="email" placeholder="you@example.com" autoComplete="email" error={form.formState.errors.email?.message} {...form.register("email")} />
         <Input label="Password" type="password" placeholder="••••••••" autoComplete="current-password" error={form.formState.errors.password?.message} {...form.register("password")} />
-        <div className="flex justify-end">
-          <Link href="/forgot-password" className="text-xs font-semibold text-brand-600 hover:underline">
+        <div className="flex items-center justify-between">
+          <label htmlFor="remember-me" className="flex cursor-pointer items-center gap-2 text-small text-ink-soft">
+            <input
+              id="remember-me"
+              type="checkbox"
+              checked={remember}
+              onChange={(e) => setRemember(e.target.checked)}
+              className="h-4 w-4 accent-honey-400"
+            />
+            Remember me
+          </label>
+          <Link href="/forgot-password" className="text-small font-semibold text-honey-600 hover:underline">
             Forgot password?
           </Link>
         </div>
-        <Button type="submit" block loading={form.formState.isSubmitting}>
+        <Button type="submit" variant="pri" block loading={form.formState.isSubmitting}>
           Sign in
         </Button>
       </form>
@@ -93,20 +104,20 @@ function LoginForm() {
       {bioAvailable && (
         <>
           <div className="my-4 flex items-center gap-3" aria-hidden>
-            <span className="h-px flex-1 bg-slate-200" />
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">or</span>
-            <span className="h-px flex-1 bg-slate-200" />
+            <span className="h-px flex-1 bg-stone-line" />
+            <span className="text-tiny font-semibold uppercase tracking-wider text-ink-faint">or</span>
+            <span className="h-px flex-1 bg-stone-line" />
           </div>
-          <Button variant="outline" block onClick={onBiometricLogin} loading={bioBusy}>
-            <Fingerprint className="h-5 w-5 text-brand-600" /> Sign in with biometrics
+          <Button variant="out" block onClick={onBiometricLogin} loading={bioBusy}>
+            <Fingerprint className="h-5 w-5 text-honey-600" /> Unlock with passkey or Face ID
           </Button>
-          <p className="mt-2 flex items-center justify-center gap-1.5 text-[11px] text-slate-400">
+          <p className="mt-2 flex items-center justify-center gap-1.5 text-tiny text-ink-faint">
             <Smartphone className="h-3.5 w-3.5" /> Fingerprint / Face ID — enroll from Dashboard → Security
           </p>
         </>
       )}
 
-      <div className="mt-5 rounded-xl border border-dashed border-brand-200 bg-brand-50/60 p-3 text-xs leading-relaxed text-brand-800">
+      <div className="mt-5 rounded-field border border-dashed border-honey-200 bg-honey-100 p-3 text-small leading-relaxed text-honey-800">
         <p className="font-bold">Demo accounts</p>
         <p>Traveller — demo@travelsaver.dev / Demo@12345</p>
         <p>Admin — admin@travelsaver.dev / Admin@12345</p>

@@ -3,7 +3,7 @@ export const metadata = { title: "Terms & conditions" };
 const SECTIONS = [
   {
     title: "1. Acceptance of terms",
-    body: "By creating an account, searching, booking or publishing rides on TravelSaver, you agree to these terms. If you do not agree, please do not use the platform. These terms form an electronic record under the Information Technology Act, 2000.",
+    body: "By creating an account, searching, booking or publishing rides on meel, you agree to these terms. If you do not agree, please do not use the platform. These terms form an electronic record under the Information Technology Act, 2000.",
   },
   {
     title: "2. Accounts & eligibility",
@@ -11,7 +11,7 @@ const SECTIONS = [
   },
   {
     title: "3. Bookings, fares and holds",
-    body: "All fares are computed by TravelSaver from live inventory and shown inclusive of applicable taxes. Selecting seats holds them for 15 minutes; unpaid holds are released automatically. Train availability shown is indicative until the railway provider confirms at charting. A booking is confirmed only when TravelSaver verifies payment server-side.",
+    body: "All fares are computed by meel from live inventory and shown inclusive of applicable taxes. Selecting seats holds them for 15 minutes; unpaid holds are released automatically. Train availability shown is indicative until the railway provider confirms at charting. A booking is confirmed only when meel verifies payment server-side.",
   },
   {
     title: "4. Cancellations & refunds",
@@ -27,7 +27,7 @@ const SECTIONS = [
   },
   {
     title: "7. Liability",
-    body: "TravelSaver facilitates bookings with third-party operators and carpool drivers. We are not the carrier. Operator delays, cancellations and in-journey incidents are governed by the operator's own policies; our support team will assist in resolution. Platform liability is limited to the booking amount in question.",
+    body: "meel facilitates bookings with third-party operators and carpool drivers. We are not the carrier. Operator delays, cancellations and in-journey incidents are governed by the operator's own policies; our support team will assist in resolution. Platform liability is limited to the booking amount in question.",
   },
   {
     title: "8. Changes to terms",
@@ -41,14 +41,14 @@ const SECTIONS = [
 
 export default function TermsPage() {
   return (
-    <div className="container-app max-w-3xl py-12">
-      <h1 className="text-3xl font-extrabold tracking-tight text-slate-900">Terms &amp; conditions</h1>
-      <p className="mt-2 text-xs text-slate-400">Last updated: 1 December 2026</p>
+    <div className="wrap max-w-3xl py-12">
+      <h1 className="text-h1">Terms &amp; conditions</h1>
+      <p className="mt-2 num text-small text-ink-faint">Last updated: 1 December 2026</p>
       <div className="mt-8 space-y-6">
         {SECTIONS.map((s) => (
           <section key={s.title} className="card p-5">
-            <h2 className="text-sm font-bold text-slate-900">{s.title}</h2>
-            <p className="mt-2 text-sm leading-relaxed text-slate-500">{s.body}</p>
+            <h2 className="text-h4">{s.title}</h2>
+            <p className="mt-2 text-body leading-relaxed text-ink-soft">{s.body}</p>
           </section>
         ))}
       </div>

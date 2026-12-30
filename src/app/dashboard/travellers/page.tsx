@@ -8,6 +8,7 @@ import { api } from "@/lib/api-client";
 import type { SavedTraveller } from "@/types";
 import { Card, CardHeader } from "@/components/ui/card";
 import { Input, Select } from "@/components/ui/input";
+import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { EmptyState, CardSkeleton, ErrorState } from "@/components/ui/states";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -63,8 +64,10 @@ export default function TravellersPage() {
 
   return (
     <div className="max-w-3xl space-y-5">
-      <h1 className="text-xl font-extrabold text-slate-900 sm:text-2xl">Saved travellers</h1>
-      <p className="-mt-3 text-sm text-slate-500">Fill passenger forms in one tap when booking.</p>
+      <div>
+        <h1 className="text-h2 text-ink">Saved travellers</h1>
+        <p className="muted mt-1 text-body">Fill passenger forms in one tap when booking.</p>
+      </div>
 
       {isLoading && <CardSkeleton />}
       {isError && <ErrorState message="Could not load travellers." onRetry={() => refetch()} />}
@@ -74,22 +77,26 @@ export default function TravellersPage() {
 
       <div className="space-y-2.5">
         {travellers.map((t) => (
-          <Card key={t.id} className="flex items-center justify-between">
-            <div className="flex items-center gap-3.5">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-600"><UserRound className="h-5 w-5" /></span>
-              <div>
-                <p className="text-sm font-bold text-slate-800">{t.name}</p>
-                <p className="text-xs text-slate-400">{t.age} yrs · {t.gender.toLowerCase()}{t.idType ? ` · ${t.idType}` : ""}{t.idNumber ? ` ${t.idNumber}` : ""}</p>
+          <Card key={t.id} className="flex items-center justify-between gap-3 p-4">
+            <div className="flex min-w-0 items-center gap-3">
+              <Avatar name={t.name} size="md" />
+              <div className="min-w-0">
+                <p className="truncate text-body font-bold text-ink">{t.name}</p>
+                <p className="text-small text-ink-soft">
+                  <span className="num">{t.age} yrs</span> · {t.gender.toLowerCase()}
+                  {t.idType ? <> · {t.idType}</> : null}
+                  {t.idNumber ? <> <span className="num">{t.idNumber}</span></> : null}
+                </p>
               </div>
             </div>
-            <Button size="sm" variant="ghost" className="!text-red-600" onClick={() => setDeleteTarget(t)} aria-label={`Remove ${t.name}`}>
+            <Button size="sm" variant="ghost" className="!text-meel-rose hover:!bg-meel-roseSoft" onClick={() => setDeleteTarget(t)} aria-label={`Remove ${t.name}`}>
               <Trash2 className="h-4 w-4" />
             </Button>
           </Card>
         ))}
       </div>
 
-      <Card>
+      <Card padded>
         <CardHeader title="Add a traveller" subtitle="One tap fills passenger forms on booking pages" />
         <form onSubmit={form.handleSubmit((v) => add.mutate(v))} className="grid gap-4 sm:grid-cols-2" noValidate>
           <Input label="Full name" error={form.formState.errors.name?.message} {...form.register("name")} />
@@ -108,7 +115,7 @@ export default function TravellersPage() {
           <Input label="ID number (optional)" {...form.register("idNumber")} />
           <Input label="Phone (optional)" placeholder="+919812345678" {...form.register("phone")} error={form.formState.errors.phone?.message as string | undefined} />
           <div className="sm:col-span-2">
-            <Button type="submit" loading={add.isPending}><Plus className="h-4 w-4" /> Save traveller</Button>
+            <Button type="submit" variant="pri" loading={add.isPending}><Plus className="h-4 w-4" /> Save traveller</Button>
           </div>
         </form>
       </Card>

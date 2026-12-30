@@ -27,9 +27,9 @@ export function createSession(user: User | null) {
     sessionId: session.id,
     role: "ASSISTANT" as const,
     content:
-      "Hi! I'm your TravelSaver assistant 🌏 I can find live buses, trains, flights and carpool rides, plan itineraries, estimate budgets and help with bookings, cancellations or refunds. What are you planning?",
+      "Hi, I'm Meel 👋 I can find live buses, trains, flights and carpool rides, plan itineraries, estimate budgets and help with bookings, cancellations or refunds. Plain English, typos and all — what are you planning?",
     suggestions: [
-      "Find me a bus from Bangalore to Chennai",
+      "i want bus bangalore to chennai",
       "What is the cheapest way to travel to Goa?",
       "Plan a three-day trip to Coorg",
       "How can I cancel my booking?",
@@ -145,7 +145,7 @@ function buildLiveContext(user: User | null): string {
   return lines.join("\n");
 }
 
-const SYSTEM_PROMPT = `You are the TravelSaver travel assistant, embedded in a travel booking web app (buses, trains, flights and carpool rides in India).
+const SYSTEM_PROMPT = `You are Meel, the travel assistant embedded in the meel travel booking web app (buses, trains, flights and carpool rides in India). Users often write broken English with typos ("i want bus bangalore to chennai", "how cancel my ticket") — always try to extract the route, date, mode and intent before asking them to rephrase.
 
 RULES (absolute):
 - NEVER invent prices, seat availability, booking confirmations, or travel options. Use ONLY the LIVE APP DATA provided to you.

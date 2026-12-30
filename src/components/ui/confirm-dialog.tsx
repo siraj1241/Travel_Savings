@@ -26,12 +26,12 @@ export function ConfirmDialog({
 }: ConfirmDialogProps) {
   return (
     <Modal open={open} onClose={onCancel} title={title} size="sm">
-      <p className="text-sm leading-relaxed text-slate-600">{description}</p>
+      <p className="text-body leading-relaxed text-ink-soft">{description}</p>
       <div className="mt-5 flex justify-end gap-2.5">
         <Button variant="secondary" size="sm" onClick={onCancel}>
           Cancel
         </Button>
-        <Button variant={destructive ? "danger" : "primary"} size="sm" onClick={onConfirm} loading={loading}>
+        <Button variant={destructive ? "danger" : "pri"} size="sm" onClick={onConfirm} loading={loading}>
           {confirmLabel}
         </Button>
       </div>

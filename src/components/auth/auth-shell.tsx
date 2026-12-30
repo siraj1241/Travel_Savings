@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 
-/** Shared card shell for auth forms. */
+/** Shared Meel card shell for auth forms. */
 export function AuthShell({
   title,
   subtitle,
@@ -15,13 +15,13 @@ export function AuthShell({
   footer?: ReactNode;
 }) {
   return (
-    <div className="card p-6 sm:p-8 animate-fade-up">
+    <div className="mcard p-6 animate-fade-up sm:p-8">
       <div className="mb-6">
-        <h1 className="text-xl font-extrabold tracking-tight text-slate-900">{title}</h1>
-        <p className="mt-1.5 text-sm leading-relaxed text-slate-500">{subtitle}</p>
+        <h1 className="text-h2">{title}</h1>
+        <p className="mt-1.5 text-body leading-relaxed text-ink-soft">{subtitle}</p>
       </div>
       {children}
-      {footer && <div className="mt-5 border-t border-slate-100 pt-4 text-center text-sm text-slate-500">{footer}</div>}
+      {footer && <div className="mt-5 border-t border-stone-line pt-4 text-center text-body text-ink-soft">{footer}</div>}
     </div>
   );
 }

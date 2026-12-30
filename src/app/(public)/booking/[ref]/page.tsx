@@ -64,15 +64,15 @@ function PaymentInner() {
     },
   });
 
-  if (isError) return <div className="container-app py-10"><ErrorState message="Booking not found or you're signed in with a different account." /></div>;
+  if (isError) return <div className="wrap py-10"><ErrorState message="Booking not found or you're signed in with a different account." /></div>;
 
   return (
-    <div className="container-app max-w-4xl py-6">
+    <div className="wrap max-w-4xl py-8 sm:py-10">
       {isLoading || !booking ? (
         <Skeleton className="h-96" />
       ) : booking.paymentStatus === "PAID" ? (
         <Card className="p-8 text-center">
-          <p className="text-base font-bold text-emerald-600">This booking is already paid ✓</p>
+          <p className="text-h3 text-[#0b6b4f]">This booking is already paid ✓</p>
           <Link href={`/booking/${ref}/success`} className="mt-4 inline-block">
             <Button>View ticket</Button>
           </Link>
@@ -80,7 +80,7 @@ function PaymentInner() {
       ) : (
         <>
           <div className="mb-5 flex items-center justify-between">
-            <h1 className="text-xl font-extrabold text-slate-900">Complete your payment</h1>
+            <h1 className="text-h2">Complete your payment</h1>
             {minutesLeft !== null && booking.status === "PENDING" && (
               <Badge variant={minutesLeft > 5 ? "info" : "warning"}>
                 <Timer className="h-3.5 w-3.5" /> Seats held ~{minutesLeft} min
@@ -91,7 +91,7 @@ function PaymentInner() {
           <div className="grid gap-5 sm:grid-cols-[1fr_320px]">
             {/* Method picker */}
             <Card>
-              <h2 className="mb-4 text-sm font-bold text-slate-900">Choose a payment method</h2>
+              <h2 className="mb-4 text-h4">Choose a payment method</h2>
               <div className="space-y-2.5" role="radiogroup" aria-label="Payment method">
                 {METHODS.map((m) => (
                   <button
@@ -100,58 +100,58 @@ function PaymentInner() {
                     aria-checked={method === m.id}
                     onClick={() => setMethod(m.id)}
                     className={clsx(
-                      "flex w-full items-center gap-3.5 rounded-xl border-2 p-3.5 text-left transition-all",
-                      method === m.id ? "border-brand-500 bg-brand-50/50 ring-1 ring-brand-200" : "border-slate-200 hover:border-brand-300",
+                      "flex w-full items-center gap-3.5 rounded-field border-2 p-3.5 text-left transition-all",
+                      method === m.id ? "border-honey-400 bg-honey-50/60" : "border-stone-line hover:border-stone-dark",
                     )}
                   >
-                    <span className={clsx("flex h-10 w-10 items-center justify-center rounded-lg", method === m.id ? "bg-brand-100 text-brand-700" : "bg-slate-100 text-slate-500")}>
+                    <span className={clsx("flex h-10 w-10 items-center justify-center rounded-lg", method === m.id ? "bg-honey-100 text-honey-700" : "bg-stone-chip text-ink-soft")}>
                       <m.icon className="h-5 w-5" />
                     </span>
                     <span>
-                      <span className="block text-sm font-bold text-slate-800">{m.label}</span>
-                      <span className="block text-xs text-slate-400">{m.note}</span>
+                      <span className="block text-body font-bold text-ink">{m.label}</span>
+                      <span className="block text-tiny text-ink-faint">{m.note}</span>
                     </span>
-                    <span className={clsx("ml-auto h-4 w-4 rounded-full border-2", method === m.id ? "border-brand-600 bg-brand-600 ring-2 ring-inset ring-white" : "border-slate-300")} aria-hidden />
+                    <span className={clsx("ml-auto h-4 w-4 rounded-full border-2", method === m.id ? "border-honey-500 bg-honey-500 ring-2 ring-inset ring-paper-card" : "border-stone-dark")} aria-hidden />
                   </button>
                 ))}
               </div>
-              <p className="mt-4 flex items-start gap-2 rounded-xl bg-slate-50 p-3 text-[11px] leading-relaxed text-slate-500">
+              <p className="mt-4 flex items-start gap-2 rounded-field bg-paper-deep p-3 text-tiny leading-relaxed text-ink-soft">
                 <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                Payments are processed by a signature-verified gateway. TravelSaver never stores card details; the booking
+                Payments are processed by a signature-verified gateway. meel never stores card details; the booking
                 confirms only after the server verifies the gateway response.
               </p>
             </Card>
 
             {/* Summary */}
             <aside>
-              <Card className="border-brand-200">
-                <h2 className="text-sm font-bold text-slate-900">Booking summary</h2>
-                <dl className="mt-4 space-y-2.5 text-xs">
-                  <div className="flex justify-between gap-3"><dt className="text-slate-500">Reference</dt><dd className="font-mono font-bold text-slate-800">{booking.ref}</dd></div>
-                  <div className="flex justify-between gap-3"><dt className="text-slate-500">Type</dt><dd className="font-semibold text-slate-800">{modeLabel(booking.mode)}</dd></div>
-                  <div className="flex justify-between gap-3"><dt className="text-slate-500">Route</dt><dd className="text-right font-semibold text-slate-800">{booking.from} → {booking.to}</dd></div>
-                  <div className="flex justify-between gap-3"><dt className="text-slate-500">Travel</dt><dd className="text-right font-semibold text-slate-800">{prettyDate(booking.travelDate)} {prettyTime(booking.departureTime)}</dd></div>
-                  <div className="flex justify-between gap-3"><dt className="text-slate-500">Title</dt><dd className="text-right font-semibold text-slate-800">{booking.title}</dd></div>
-                  <div className="flex justify-between gap-3"><dt className="text-slate-500">Status</dt><dd><StatusBadge status={booking.status} /></dd></div>
+              <Card>
+                <h2 className="text-h4">Booking summary</h2>
+                <dl className="mt-4 space-y-2.5 text-small">
+                  <div className="flex justify-between gap-3"><dt className="text-ink-soft">Reference</dt><dd className="num font-bold text-ink">{booking.ref}</dd></div>
+                  <div className="flex justify-between gap-3"><dt className="text-ink-soft">Type</dt><dd className="font-semibold text-ink">{modeLabel(booking.mode)}</dd></div>
+                  <div className="flex justify-between gap-3"><dt className="text-ink-soft">Route</dt><dd className="text-right font-semibold text-ink">{booking.from} → {booking.to}</dd></div>
+                  <div className="flex justify-between gap-3"><dt className="text-ink-soft">Travel</dt><dd className="text-right font-semibold text-ink">{prettyDate(booking.travelDate)} {prettyTime(booking.departureTime)}</dd></div>
+                  <div className="flex justify-between gap-3"><dt className="text-ink-soft">Title</dt><dd className="text-right font-semibold text-ink">{booking.title}</dd></div>
+                  <div className="flex justify-between gap-3"><dt className="text-ink-soft">Status</dt><dd><StatusBadge status={booking.status} /></dd></div>
                 </dl>
                 {booking.seatNumbers.length > 0 && (
-                  <p className="mt-3 text-[11px] text-slate-400">Seats: {booking.seatNumbers.join(", ")}</p>
+                  <p className="mt-3 text-tiny text-ink-faint">Seats: {booking.seatNumbers.join(", ")}</p>
                 )}
-                <div className="mt-4 border-t border-slate-100 pt-3">
+                <div className="mt-4 border-t border-stone-line pt-3">
                   <div className="flex items-baseline justify-between">
-                    <span className="text-sm font-semibold text-slate-700">Amount due</span>
-                    <span className="text-2xl font-extrabold text-slate-900">{inr(booking.amount)}</span>
+                    <span className="text-body font-semibold text-ink-soft">Amount due</span>
+                    <span className="num text-h2">{inr(booking.amount)}</span>
                   </div>
-                  <p className="mt-1 text-[11px] text-slate-400">as computed by the server — never the client</p>
+                  <p className="mt-1 text-tiny text-ink-faint">as computed by the server — never the client</p>
                 </div>
                 <Button block className="mt-4" onClick={() => pay.mutate()} loading={pay.isPending}>
                   <Lock className="h-4 w-4" /> Pay {inr(booking.amount)}
                 </Button>
-                <p className="mt-3 flex items-center justify-center gap-1.5 text-[11px] text-slate-400">
-                  <ShieldCheck className="h-3.5 w-3.5 text-emerald-500" /> 256-bit secure · signature-verified
+                <p className="mt-3 flex items-center justify-center gap-1.5 text-tiny text-ink-faint">
+                  <ShieldCheck className="h-3.5 w-3.5 text-meel-emerald" /> 256-bit secure · signature-verified
                 </p>
               </Card>
-              <p className="mt-3 text-center text-[11px] text-slate-400">Hold expires {prettyDateTime(booking.payableBy)}</p>
+              <p className="mt-3 num text-center text-tiny text-ink-faint">Hold expires {prettyDateTime(booking.payableBy)}</p>
             </aside>
           </div>
         </>

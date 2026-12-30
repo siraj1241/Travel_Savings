@@ -6,27 +6,42 @@ import { clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { Loader2 } from "lucide-react";
 
+/**
+ * Meel buttons — reference classes: .btn.pri (honey "go"), .btn.dark,
+ * .btn.out (outline), .btn.ghost, with a .sm size.
+ */
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-all disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] whitespace-nowrap",
+  "inline-flex items-center justify-center gap-2 rounded-field font-bold tracking-wide transition-all disabled:pointer-events-none disabled:opacity-50 active:translate-y-px whitespace-nowrap",
   {
     variants: {
       variant: {
-        primary: "bg-brand-600 text-white shadow-sm hover:bg-brand-700",
-        secondary: "bg-slate-100 text-slate-800 hover:bg-slate-200",
-        outline: "border border-slate-300 bg-white text-slate-800 hover:border-brand-500 hover:text-brand-600",
-        ghost: "text-slate-600 hover:bg-slate-100",
-        danger: "bg-red-600 text-white hover:bg-red-700",
-        accent: "bg-accent-500 text-white hover:bg-accent-600",
+        pri: "bg-honey-400 text-ink shadow-card hover:bg-honey-300",
+        dark: "bg-ink text-paper-card hover:bg-ink-soft",
+        out: "border border-stone-dark bg-paper-card text-ink hover:border-ink hover:bg-white",
+        ghost: "text-ink hover:bg-stone-chip",
+        danger: "bg-meel-rose text-white hover:brightness-95",
+        violet: "bg-meel-violet text-white hover:brightness-95",
+        /* Legacy aliases — older screens pass these names; they render the
+         * same Meel language so no call site had to change. */
+        primary: "bg-honey-400 text-ink shadow-card hover:bg-honey-300",
+        accent: "bg-honey-400 text-ink shadow-card hover:bg-honey-300",
+        secondary: "border border-stone-dark bg-stone-chip text-ink hover:border-ink hover:bg-white",
+        outline: "border border-stone-dark bg-paper-card text-ink hover:border-ink hover:bg-white",
+        neutral: "border border-stone-dark bg-paper-card text-ink-soft hover:border-ink hover:text-ink",
+        info: "bg-meel-sky text-white hover:brightness-95",
+        success: "bg-meel-emerald text-white hover:brightness-95",
+        warning: "bg-honey-400 text-ink hover:bg-honey-300",
+        error: "bg-meel-rose text-white hover:brightness-95",
       },
       size: {
-        sm: "h-9 px-3.5 text-xs",
-        md: "h-11 px-5 text-sm",
-        lg: "h-12 px-6 text-sm sm:text-base",
+        sm: "h-9 px-3.5 text-small",
+        md: "h-11 px-5 text-body",
+        lg: "h-[52px] px-6 text-[15px]",
         icon: "h-10 w-10",
       },
       block: { true: "w-full", false: "" },
     },
-    defaultVariants: { variant: "primary", size: "md", block: false },
+    defaultVariants: { variant: "pri", size: "md", block: false },
   },
 );
 

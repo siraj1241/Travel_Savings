@@ -23,16 +23,16 @@ export default function AdminPaymentsPage() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <h1 className="text-xl font-extrabold text-slate-900 sm:text-2xl">Payment management</h1>
-        <select value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} aria-label="Status filter" className="input-base max-w-40 bg-slate-50">
+        <h1 className="text-h2">Payment management</h1>
+        <select value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} aria-label="Status filter" className="mfield max-w-40 bg-paper-deep">
           {["ALL", "PENDING", "PAID", "FAILED"].map((s) => <option key={s}>{s === "ALL" ? "All statuses" : s}</option>)}
         </select>
       </div>
-      <p className="text-sm text-slate-500">Collected on this page: <strong className="text-slate-900">{inr(paidTotal)}</strong> ({payments.filter((p) => p.status === "PAID").length} paid)</p>
+      <p className="text-body text-ink-soft">Collected on this page: <strong className="num text-ink">{inr(paidTotal)}</strong> ({payments.filter((p) => p.status === "PAID").length} paid)</p>
 
       <AdminTable columns={["Payment ID", "Booking", "Traveller", "Amount", "Method", "Status", "Date"]} loading={isLoading} empty={payments.length === 0}>
         {payments.map((p) => (
-          <tr key={p.id} className="transition-colors hover:bg-slate-50">
+          <tr key={p.id} className="transition-colors hover:bg-paper-deep">
             <Td mono>{p.id}</Td>
             <Td mono>{p.bookingRef}</Td>
             <Td>{p.userName}</Td>

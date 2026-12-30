@@ -2,19 +2,21 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { MessageCircle, X, Send, Sparkles, Copy, Check, Trash2, Bot } from "lucide-react";
+import { Sparkles, X, Send, Copy, Check, Trash2, MessageSquareText } from "lucide-react";
 import { clsx } from "clsx";
 import { api } from "@/lib/api-client";
 import { toast } from "@/components/ui/toast-store";
 import type { ChatMessage, ChatSession } from "@/types";
 
 /**
- * Floating AI travel assistant. Sessions and replies come from
- * /api/v1/chat — the AI provider and its credentials live entirely
- * on the server; this widget only renders the conversation.
+ * Ask Meel — the violet AI assistant, available across the application.
+ * Sessions and replies come from /api/v1/chat; the provider and its
+ * credentials live entirely on the server. Full-screen sheet on mobile,
+ * docked panel on desktop, per the reference mobile chat experience.
  */
 
-const WELCOME = "Hi! I'm your TravelSaver assistant 🌏 Ask me to find buses, trains, flights or carpools, plan a trip, or help with bookings.";
+const WELCOME =
+  "Hi, I'm Meel 👋 Ask me anything about travel — buses, trains, flights, shared rides, budgets or your bookings. Plain English, typos and all.";
 
 export function ChatWidget() {
   const [open, setOpen] = useState(false);
@@ -23,10 +25,21 @@ export function ChatWidget() {
   const [input, setInput] = useState("");
   const [copied, setCopied] = useState<string | null>(null);
   const scroller = useRef<HTMLDivElement>(null);
+  const ensureSessionRef = useRef<(() => Promise<ChatSession | null>) | null>(null);
 
   useEffect(() => {
     scroller.current?.scrollTo({ top: scroller.current.scrollHeight, behavior: "smooth" });
   }, [messages, open]);
+
+  // "Plan with the assistant" buttons across the site open the chat.
+  useEffect(() => {
+    const openChat = () => {
+      setOpen(true);
+      void ensureSessionRef.current?.();
+    };
+    window.addEventListener("meel:open-chat", openChat);
+    return () => window.removeEventListener("meel:open-chat", openChat);
+  }, []);
 
   async function ensureSession(): Promise<ChatSession | null> {
     if (session) return session;
@@ -41,6 +54,7 @@ export function ChatWidget() {
       return null;
     }
   }
+  ensureSessionRef.current = ensureSession;
 
   function welcomeAsMessage(sessionId: string): ChatMessage[] {
     return [
@@ -50,10 +64,10 @@ export function ChatWidget() {
         role: "ASSISTANT",
         content: WELCOME,
         suggestions: [
-          "Find me a bus from Bangalore to Chennai",
-          "What is the cheapest way to travel to Goa?",
-          "Plan a three-day trip to Coorg",
-          "How can I cancel my booking?",
+          "i want bus bangalore to chennai",
+          "find car ride tomorrow",
+          "plan goa trip 3 days",
+          "how cancel my ticket",
         ],
         createdAt: new Date().toISOString(),
       },
@@ -71,7 +85,6 @@ export function ChatWidget() {
       setInput("");
     },
     onSuccess: (data) => {
-      // Replace optimistic welcome + append the real reply.
       setMessages((m) => [...m.filter((x) => x.id !== "welcome"), data.message]);
     },
     onError: () => {
@@ -102,76 +115,79 @@ export function ChatWidget() {
 
   return (
     <>
-      {/* Floating trigger */}
+      {/* Floating trigger — Ask Meel (violet per reference) */}
       <button
         onClick={() => {
           setOpen((v) => !v);
           if (!open) void ensureSession();
         }}
-        aria-label={open ? "Close travel assistant" : "Open AI travel assistant"}
-        className="fixed bottom-5 right-5 z-[80] flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-brand-700 text-white shadow-pop transition-transform hover:scale-105 active:scale-95"
+        aria-label={open ? "Close Ask Meel" : "Ask Meel — travel assistant"}
+        className="fixed bottom-[84px] right-4 z-[80] flex h-14 items-center gap-2 rounded-pill bg-meel-violet px-5 text-paper-card shadow-pop transition-transform hover:scale-105 active:scale-95 lg:bottom-6 lg:right-6"
       >
-        {open ? <X className="h-6 w-6" /> : <MessageCircle className="h-6 w-6" />}
-        {!open && <span className="absolute -right-0.5 -top-0.5 h-3.5 w-3.5 animate-pulse-dot rounded-full bg-emerald-400 ring-2 ring-white" aria-hidden />}
+        {open ? <X className="h-5 w-5" /> : <Sparkles className="h-5 w-5" />}
+        <span className="hidden text-small font-bold sm:inline">Ask Meel</span>
+        {!open && <span className="absolute -right-0.5 -top-0.5 h-3.5 w-3.5 animate-pulse-dot rounded-full bg-meel-emerald ring-2 ring-paper" aria-hidden />}
       </button>
 
       {/* Panel */}
       {open && (
         <div
           role="dialog"
-          aria-label="AI travel assistant"
-          className="fixed inset-x-0 bottom-0 top-14 z-[79] flex flex-col bg-white shadow-lifted animate-fade-up sm:inset-auto sm:bottom-24 sm:right-5 sm:top-auto sm:h-[32rem] sm:w-96 sm:rounded-2xl sm:border sm:border-slate-200"
+          aria-label="Ask Meel travel assistant"
+          className="fixed inset-x-0 bottom-0 top-12 z-[79] flex flex-col bg-paper animate-fade-up sm:inset-auto sm:bottom-24 sm:right-6 sm:top-auto sm:h-[34rem] sm:w-96 sm:rounded-card sm:border sm:border-stone-line sm:shadow-pop"
         >
           {/* Header */}
-          <div className="flex items-center gap-3 border-b border-slate-200 bg-brand-600 px-4 py-3.5 text-white sm:rounded-t-2xl">
+          <div className="flex items-center gap-3 border-b border-stone-line bg-meel-violet px-4 py-3.5 text-paper-card sm:rounded-t-card">
             <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15">
-              <Bot className="h-5 w-5" />
+              <Sparkles className="h-5 w-5" />
             </span>
             <div className="flex-1">
-              <p className="text-sm font-bold">Travel Assistant</p>
-              <p className="text-[11px] text-brand-100">Quotes only live inventory</p>
+              <p className="text-[15px] font-bold">Ask Meel</p>
+              <p className="text-tiny opacity-80">Understands plain English — typos welcome</p>
             </div>
-            <button onClick={clearChat} aria-label="Clear conversation" className="rounded-lg p-2 transition-colors hover:bg-white/10">
-              <Trash2 className="h-4.5 h-4 w-4" />
+            <button onClick={clearChat} aria-label="Clear conversation" className="rounded-field p-2 transition-colors hover:bg-white/10">
+              <Trash2 className="h-4 w-4" />
             </button>
-            <button onClick={() => setOpen(false)} aria-label="Close chat" className="rounded-lg p-2 transition-colors hover:bg-white/10 sm:hidden">
+            <button onClick={() => setOpen(false)} aria-label="Close chat" className="rounded-field p-2 transition-colors hover:bg-white/10 sm:hidden">
               <X className="h-5 w-5" />
             </button>
           </div>
 
           {/* Messages */}
-          <div ref={scroller} className="flex-1 space-y-3 overflow-y-auto bg-slate-50 px-4 py-4 scrollbar-thin">
+          <div ref={scroller} className="flex-1 space-y-3 overflow-y-auto bg-paper px-4 py-4 scrollbar-thin">
             {messages.map((m) => (
               <div key={m.id} className={clsx("flex flex-col", m.role === "USER" ? "items-end" : "items-start")}>
                 <div
                   className={clsx(
-                    "max-w-[85%] whitespace-pre-wrap rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed",
-                    m.role === "USER" ? "rounded-br-md bg-brand-600 text-white" : "rounded-bl-md border border-slate-200 bg-white text-slate-700 shadow-sm",
+                    "max-w-[85%] whitespace-pre-wrap rounded-[16px] px-4 py-2.5 text-body leading-relaxed",
+                    m.role === "USER"
+                      ? "rounded-br-[4px] bg-ink text-paper-card"
+                      : "rounded-bl-[4px] border border-stone-line bg-paper-card text-ink shadow-card",
                   )}
                 >
                   {m.content}
                 </div>
-                <div className="mt-1 flex items-center gap-2 text-[10px] text-slate-400">
+                <div className="num mt-1 flex items-center gap-2 text-[10px] text-ink-faint">
                   <time>{new Date(m.createdAt).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" })}</time>
                   {m.role === "ASSISTANT" && (
                     <button
                       onClick={() => copyMessage(m)}
-                      className="flex items-center gap-1 rounded px-1 py-0.5 transition-colors hover:bg-slate-200 hover:text-slate-600"
+                      className="flex items-center gap-1 rounded px-1 py-0.5 transition-colors hover:bg-stone-chip hover:text-ink"
                       aria-label="Copy response"
                     >
-                      {copied === m.id ? <Check className="h-3 w-3 text-emerald-500" /> : <Copy className="h-3 w-3" />}
+                      {copied === m.id ? <Check className="h-3 w-3 text-meel-emerald" /> : <Copy className="h-3 w-3" />}
                       {copied === m.id ? "Copied" : "Copy"}
                     </button>
                   )}
                 </div>
-                {/* Suggested follow-ups */}
+                {/* Suggested follow-ups — only under the latest assistant reply */}
                 {m.role === "ASSISTANT" && m.id === messages[messages.length - 1]?.id && (m as { suggestions?: string[] }).suggestions?.length ? (
                   <div className="mt-2 flex flex-wrap gap-1.5">
                     {(m as { suggestions?: string[] }).suggestions!.map((s) => (
                       <button
                         key={s}
                         onClick={() => send.mutate(s)}
-                        className="chip border border-brand-200 bg-brand-50 text-brand-700 transition-colors hover:bg-brand-100"
+                        className="flex items-center gap-1 rounded-pill border border-meel-violet/30 bg-meel-violetSoft px-3 py-1.5 text-small font-semibold text-[#5b3bbf] transition-colors hover:bg-meel-violet/15"
                       >
                         <Sparkles className="h-3 w-3" /> {s}
                       </button>
@@ -183,12 +199,19 @@ export function ChatWidget() {
 
             {send.isPending && (
               <div className="flex items-start">
-                <div className="flex items-center gap-1.5 rounded-2xl rounded-bl-md border border-slate-200 bg-white px-4 py-3.5 shadow-sm">
+                <div className="flex items-center gap-1.5 rounded-[16px] rounded-bl-[4px] border border-stone-line bg-paper-card px-4 py-3.5 shadow-card">
                   {[0, 1, 2].map((i) => (
-                    <span key={i} className="h-1.5 w-1.5 rounded-full bg-slate-400" style={{ animation: `typing 1.2s ease-in-out ${i * 0.15}s infinite` }} />
+                    <span key={i} className="h-1.5 w-1.5 rounded-full bg-meel-violet" style={{ animation: `typing 1.2s ease-in-out ${i * 0.15}s infinite` }} />
                   ))}
-                  <span className="sr-only">Assistant is typing</span>
+                  <span className="sr-only">Meel is typing</span>
                 </div>
+              </div>
+            )}
+            {!send.isPending && messages.length === 0 && (
+              <div className="flex flex-col items-center gap-2 py-10 text-center">
+                <MessageSquareText className="h-8 w-8 text-meel-violet" />
+                <p className="text-body font-semibold text-ink">Ask Meel anything</p>
+                <p className="text-small text-ink-faint">Buses · trains · flights · car rides · budgets · refunds</p>
               </div>
             )}
           </div>
@@ -199,7 +222,7 @@ export function ChatWidget() {
               e.preventDefault();
               if (input.trim()) send.mutate(input.trim());
             }}
-            className="flex items-end gap-2 border-t border-slate-200 bg-white p-3"
+            className="flex items-end gap-2 border-t border-stone-line bg-paper-card p-3"
           >
             <textarea
               value={input}
@@ -211,17 +234,17 @@ export function ChatWidget() {
                 }
               }}
               rows={1}
-              placeholder="Ask about routes, prices, plans…"
-              aria-label="Message the travel assistant"
-              className="max-h-28 flex-1 resize-none rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-brand-500 focus:ring-2 focus:ring-brand-100"
+              placeholder="i want bus bangalore to chennai…"
+              aria-label="Message Meel"
+              className="max-h-28 min-h-[44px] flex-1 resize-none rounded-field border border-stone-line bg-white/70 px-3.5 py-3 text-body outline-none transition-colors focus:border-meel-violet focus:bg-white"
             />
             <button
               type="submit"
               disabled={!input.trim() || send.isPending}
               aria-label="Send message"
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-white transition-colors hover:bg-brand-700 disabled:opacity-40"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-field bg-meel-violet text-paper-card transition-colors hover:brightness-95 disabled:opacity-40"
             >
-              <Send className="h-4.5 h-4 w-4" />
+              <Send className="h-4 w-4" />
             </button>
           </form>
         </div>

@@ -71,24 +71,27 @@ export default function ProfilePage() {
 
   return (
     <div className="max-w-3xl space-y-5">
-      <h1 className="text-xl font-extrabold text-slate-900 sm:text-2xl">Profile</h1>
+      <div>
+        <h1 className="text-h2 text-ink">Profile</h1>
+        <p className="muted mt-1 text-body">Your details as they appear on tickets and to drivers.</p>
+      </div>
 
       {/* Avatar + identity */}
-      <Card className="flex flex-col items-center gap-4 sm:flex-row">
+      <Card className="flex flex-col items-center gap-4 p-5 sm:flex-row">
         <div className="relative">
           <Avatar name={user.name} src={user.avatarUrl} size="xl" />
           <button
             onClick={() => fileRef.current?.click()}
             aria-label="Upload profile picture"
-            className="absolute -bottom-1 -right-1 flex h-8 w-8 items-center justify-center rounded-full bg-brand-600 text-white shadow-sm transition-transform hover:scale-110"
+            className="absolute -bottom-1 -right-1 flex h-8 w-8 items-center justify-center rounded-pill bg-honey-400 text-ink shadow-card transition-transform hover:scale-110"
           >
             <Camera className="h-4 w-4" />
           </button>
           <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={onFileChange} />
         </div>
         <div className="flex-1 text-center sm:text-left">
-          <p className="text-lg font-extrabold text-slate-900">{user.name}</p>
-          <p className="text-sm text-slate-500">{user.email}</p>
+          <p className="text-h3 text-ink">{user.name}</p>
+          <p className="muted text-body">{user.email}</p>
           <div className="mt-2 flex flex-wrap justify-center gap-2 sm:justify-start">
             <Badge variant={user.emailVerified ? "success" : "warning"}>
               {user.emailVerified ? <MailCheck className="h-3 w-3" /> : <MailWarning className="h-3 w-3" />}
@@ -97,14 +100,16 @@ export default function ProfilePage() {
             <Badge variant={user.phoneVerified ? "success" : "warning"}>
               <Phone className="h-3 w-3" /> Phone {user.phoneVerified ? "verified" : "unverified"}
             </Badge>
-            <Badge variant="info"><ShieldCheck className="h-3 w-3" /> Member since {prettyDate(user.createdAt.slice(0, 10))}</Badge>
+            <Badge variant="info">
+              <ShieldCheck className="h-3 w-3" /> Member since <span className="num">{prettyDate(user.createdAt.slice(0, 10))}</span>
+            </Badge>
           </div>
         </div>
-        {uploading && <span className="h-5 w-5 animate-spin rounded-full border-2 border-slate-300 border-t-brand-600" />}
+        {uploading && <span className="h-5 w-5 animate-spin rounded-pill border-2 border-stone-dark border-t-honey-500" />}
       </Card>
 
       {/* Edit form */}
-      <Card>
+      <Card padded>
         <CardHeader title="Personal information" subtitle="Used on tickets and for driver contact" />
         <form onSubmit={form.handleSubmit((v) => save.mutate(v))} className="grid gap-4 sm:grid-cols-2" noValidate>
           <Input label="Full name" error={form.formState.errors.name?.message} {...form.register("name")} />
@@ -115,28 +120,28 @@ export default function ProfilePage() {
             {...form.register("phone")}
           />
           <div>
-            <span className="label">Email</span>
-            <input className="input-base bg-slate-50" value={user.email} disabled aria-label="Email address (contact support to change)" />
-            <p className="mt-1 text-xs text-slate-400">Email changes are handled by support to protect your bookings.</p>
+            <span className="mfield-label">Email</span>
+            <input className="mfield bg-paper-deep" value={user.email} disabled aria-label="Email address (contact support to change)" />
+            <p className="mt-1 text-tiny text-ink-faint">Email changes are handled by support to protect your bookings.</p>
           </div>
           <div className="flex items-end">
-            <Button type="submit" loading={save.isPending}>Save changes</Button>
+            <Button type="submit" variant="pri" loading={save.isPending}>Save changes</Button>
           </div>
         </form>
       </Card>
 
-      <Card>
+      <Card padded>
         <CardHeader title="Verification status" subtitle="Verified contacts unlock the full carpool experience" />
         <div className="grid gap-3 sm:grid-cols-2">
-          <div className="rounded-xl border border-slate-100 p-3.5">
-            <p className="text-sm font-bold text-slate-800">Email verification</p>
-            <p className="mt-1 text-xs leading-relaxed text-slate-500">
+          <div className="rounded-field border border-stone-line p-3.5">
+            <p className="text-body font-bold text-ink">Email verification</p>
+            <p className="mt-1 text-small leading-relaxed text-ink-soft">
               {user.emailVerified ? "✅ Verified — booking notifications enabled." : "Pending — verify from the link sent after registration."}
             </p>
           </div>
-          <div className="rounded-xl border border-slate-100 p-3.5">
-            <p className="text-sm font-bold text-slate-800">Phone verification</p>
-            <p className="mt-1 text-xs leading-relaxed text-slate-500">
+          <div className="rounded-field border border-stone-line p-3.5">
+            <p className="text-body font-bold text-ink">Phone verification</p>
+            <p className="mt-1 text-small leading-relaxed text-ink-soft">
               {user.phoneVerified ? "✅ Verified — you can publish rides and book carpools." : "Required before publishing rides or booking seats."}
             </p>
           </div>

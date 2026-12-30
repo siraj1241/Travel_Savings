@@ -22,30 +22,30 @@ export default function AdminBookingsPage() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-xl font-extrabold text-slate-900 sm:text-2xl">Booking management</h1>
+      <h1 className="text-h2">Booking management</h1>
       <div className="flex flex-wrap gap-2.5">
         <input
           value={filters.q}
           onChange={(e) => setFilters({ ...filters, q: e.target.value, page: 1 })}
           placeholder="Search reference or email…"
           aria-label="Search bookings"
-          className="input-base max-w-64"
+          className="mfield max-w-64"
         />
-        <select value={filters.mode} onChange={(e) => setFilters({ ...filters, mode: e.target.value, page: 1 })} aria-label="Mode filter" className="input-base max-w-36 bg-slate-50">
+        <select value={filters.mode} onChange={(e) => setFilters({ ...filters, mode: e.target.value, page: 1 })} aria-label="Mode filter" className="mfield max-w-36 bg-paper-deep">
           {["ALL", "BUS", "TRAIN", "FLIGHT", "RIDE"].map((m) => <option key={m}>{m === "ALL" ? "All modes" : m}</option>)}
         </select>
-        <select value={filters.status} onChange={(e) => setFilters({ ...filters, status: e.target.value, page: 1 })} aria-label="Status filter" className="input-base max-w-40 bg-slate-50">
+        <select value={filters.status} onChange={(e) => setFilters({ ...filters, status: e.target.value, page: 1 })} aria-label="Status filter" className="mfield max-w-40 bg-paper-deep">
           {["ALL", "PENDING", "CONFIRMED", "CANCELLED", "COMPLETED"].map((s) => <option key={s}>{s === "ALL" ? "All statuses" : s}</option>)}
         </select>
       </div>
 
       <AdminTable columns={["Reference", "Traveller", "Route", "Travel", "Amount", "Status", "Payment"]} loading={isLoading} empty={bookings.length === 0}>
         {bookings.map((b) => (
-          <tr key={b.ref} className="transition-colors hover:bg-slate-50">
-            <Td mono><span className="font-bold text-slate-700">{b.ref}</span><br />{modeLabel(b.mode)}</Td>
-            <Td>{b.userName}<br /><span className="text-[11px] text-slate-400">{b.userEmail}</span></Td>
-            <Td>{b.from} → {b.to}<br /><span className="text-[11px] text-slate-400">{b.title}</span></Td>
-            <Td>{prettyDate(b.travelDate)}<br /><span className="text-[11px] text-slate-400">{prettyTime(b.departureTime)}</span></Td>
+          <tr key={b.ref} className="transition-colors hover:bg-paper-deep">
+            <Td mono><span className="font-bold text-ink-soft">{b.ref}</span><br />{modeLabel(b.mode)}</Td>
+            <Td>{b.userName}<br /><span className="text-tiny text-ink-faint">{b.userEmail}</span></Td>
+            <Td>{b.from} → {b.to}<br /><span className="text-tiny text-ink-faint">{b.title}</span></Td>
+            <Td>{prettyDate(b.travelDate)}<br /><span className="text-tiny text-ink-faint">{prettyTime(b.departureTime)}</span></Td>
             <Td>{inr(b.amount)}</Td>
             <Td><StatusBadge status={b.status} /></Td>
             <Td><StatusBadge status={b.paymentStatus} /></Td>

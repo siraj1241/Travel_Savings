@@ -38,14 +38,14 @@ function ForgotForm() {
       title="Reset your password"
       subtitle="Enter the email linked to your account and we'll send a secure reset link."
       footer={
-        <Link href="/login" className="font-semibold text-brand-600 hover:underline">
+        <Link href="/login" className="font-semibold text-honey-600 hover:underline">
           ← Back to sign in
         </Link>
       }
     >
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4" noValidate>
         <Input label="Email" type="email" placeholder="you@example.com" autoComplete="email" error={form.formState.errors.email?.message} {...form.register("email")} />
-        <Button type="submit" block loading={form.formState.isSubmitting}>
+        <Button type="submit" variant="pri" block loading={form.formState.isSubmitting}>
           Send reset link
         </Button>
       </form>

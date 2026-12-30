@@ -1,16 +1,22 @@
 import Link from "next/link";
 
-export function Logo({ light = false, compact = false }: { light?: boolean; compact?: boolean }) {
+/**
+ * meel wordmark — the banana mark from the provided asset pack plus the
+ * lowercase wordmark, exactly as the reference header/footer render it.
+ */
+export function Logo({ light = false, compact = false, size = "md" }: { light?: boolean; compact?: boolean; size?: "sm" | "md" | "lg" }) {
+  const mark = { sm: "h-6 w-6", md: "h-8 w-8", lg: "h-10 w-10" }[size];
+  const word = { sm: "text-lg", md: "text-[22px]", lg: "text-2xl" }[size];
   return (
-    <Link href="/" className="flex items-center gap-2" aria-label="TravelSaver home">
-      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 text-white shadow-sm">
-        <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5" aria-hidden>
-          <path d="M2 12h4l3-8 4 16 3-8h6" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
+    <Link href="/" className="flex items-center gap-2.5" aria-label="meel home">
+      <span className={`${mark} shrink-0 overflow-hidden rounded-full ring-1 ring-stone-line`}>
+        {/* meel banana mark — supplied asset */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/images/banana.png" alt="" className="h-full w-full object-cover" />
       </span>
       {!compact && (
-        <span className={`text-lg font-extrabold tracking-tight ${light ? "text-white" : "text-slate-900"}`}>
-          Travel<span className="text-brand-600">Saver</span>
+        <span className={`${word} font-extrabold lowercase tracking-tight ${light ? "text-white" : "text-ink"}`}>
+          meel
         </span>
       )}
     </Link>

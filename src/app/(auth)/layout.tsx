@@ -3,19 +3,18 @@ import Link from "next/link";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <main id="main" className="flex min-h-screen flex-col bg-slate-50">
-      <div className="flex items-center justify-between px-5 py-4">
-        <Logo />
-        <Link href="/" className="text-sm font-semibold text-slate-500 transition-colors hover:text-brand-600">
+    <main id="main" className="flex min-h-screen flex-col items-center bg-paper px-4 pb-12 pt-10 sm:pt-14">
+      <Logo />
+      <p className="muted mt-1 text-small">Every road, rail and runway.</p>
+      <div className="mt-6 w-full max-w-md sm:mt-8">{children}</div>
+      <nav className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-small">
+        <Link href="/" className="font-semibold text-ink-soft transition-colors hover:text-ink">
           ← Back to home
         </Link>
-      </div>
-      <div className="flex flex-1 items-center justify-center px-4 pb-16">
-        <div className="w-full max-w-md">{children}</div>
-      </div>
-      <p className="pb-6 text-center text-xs text-slate-400">
-        Protected by JWT sessions · © {new Date().getFullYear()} TravelSaver
-      </p>
+        <Link href="/help" className="font-semibold text-ink-soft transition-colors hover:text-ink">
+          Help and support
+        </Link>
+      </nav>
     </main>
   );
 }

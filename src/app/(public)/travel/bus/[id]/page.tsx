@@ -1,21 +1,32 @@
 "use client";
 
-import { Suspense, useMemo, useState } from "react";
+import { Suspense, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { Bus as BusIcon, Info, MapPin, ArrowRight, Star, Users } from "lucide-react";
+import { Bus as BusIcon, Info, MapPin, ArrowRight, ArrowLeft, Star, Users } from "lucide-react";
 import { api } from "@/lib/api-client";
 import type { BusDetail, Booking } from "@/types";
-import { inr, prettyTime, prettyDate, durationLabel } from "@/lib/format";
+import { inr, prettyTime, prettyDate, durationLabel, cityDisplay } from "@/lib/format";
 import { useAuthStore } from "@/store/auth-store";
 import { ErrorState, Skeleton } from "@/components/ui/states";
 import { Button } from "@/components/ui/button";
 import { Select, Input } from "@/components/ui/input";
-import { Card } from "@/components/ui/card";
+import { Card, CardHead } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "@/components/ui/toast-store";
 import { clsx } from "clsx";
+
+/** Fare-summary row — muted label left, dotted leader, value right. */
+function FareRow({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="flex items-baseline gap-2">
+      <dt className="muted shrink-0">{label}</dt>
+      <span className="flex-1 border-b border-dotted border-stone-dark/60" aria-hidden />
+      <dd className="shrink-0 text-right font-semibold text-ink">{children}</dd>
+    </div>
+  );
+}
 
 function BusDetailInner() {
   const { id } = useParams<{ id: string }>();
@@ -98,47 +109,60 @@ function BusDetailInner() {
     if (Object.keys(e).length === 0) book.mutate();
   }
 
-  if (isError) return <div className="container-app py-10"><ErrorState message="This bus is no longer available for the selected date." onRetry={() => refetch()} /></div>;
+  if (isError) return <div className="wrap msec"><ErrorState message="This bus is no longer available for the selected date." onRetry={() => refetch()} /></div>;
 
   return (
-    <div className="container-app py-6">
-      {/* Header */}
-      <div className="card mb-5 p-4 sm:p-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 className="flex items-center gap-2 text-lg font-extrabold text-slate-900">
-              <BusIcon className="h-5 w-5 text-brand-600" /> {bus?.operator.name ?? "Bus"}
-            </h1>
-            <p className="mt-0.5 text-xs text-slate-500">
-              {bus ? `${prettyDate(date)} · ${prettyTime(bus.departureTime)} → ${prettyTime(bus.arrivalTime)} · ${durationLabel(bus.durationMinutes)} · ${bus.busType}` : ""}
-            </p>
-          </div>
+    <div className="wrap msec">
+      {/* Head block */}
+      <div className="mb-6">
+        <button
+          type="button"
+          onClick={() => router.back()}
+          className="inline-flex items-center gap-1 text-small font-bold text-ink-soft transition-colors hover:text-ink"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" aria-hidden /> Back to results
+        </button>
+        <h1 className="mt-3 flex flex-wrap items-center gap-2 text-h2 text-ink">
+          <BusIcon className="h-6 w-6 shrink-0 text-honey-600" aria-hidden /> {bus?.operator.name ?? "Bus"}
+        </h1>
+        <p className="muted mt-1 text-small">
           {bus && (
-            <div className="flex items-center gap-2">
-              <Badge variant="neutral" className="!bg-slate-50"><Star className="h-3 w-3 fill-amber-400 text-amber-400" /> {bus.operator.rating}</Badge>
-              <Badge variant={bus.seatsAvailable > 8 ? "success" : "warning"}><Users className="h-3 w-3" /> {bus.seatsAvailable} seats left</Badge>
-            </div>
+            <>
+              {cityDisplay(bus.from)} → {cityDisplay(bus.to)} · <span className="num">{prettyDate(date)}</span> ·{" "}
+              <span className="num">{prettyTime(bus.departureTime)} → {prettyTime(bus.arrivalTime)}</span> ·{" "}
+              <span className="num">{durationLabel(bus.durationMinutes)}</span>
+            </>
           )}
-        </div>
+        </p>
+        {bus && (
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <Badge variant="neutral">{bus.busType}</Badge>
+            <Badge variant="neutral">
+              <Star className="h-3 w-3 fill-honey-400 text-honey-400" aria-hidden /> <span className="num">{bus.operator.rating}</span>
+            </Badge>
+            <Badge variant={bus.seatsAvailable > 8 ? "success" : "warning"}>
+              <Users className="h-3 w-3" aria-hidden /> <span className="num">{bus.seatsAvailable}</span> seats left
+            </Badge>
+          </div>
+        )}
       </div>
 
       {isLoading ? (
         <Skeleton className="h-96" />
       ) : bus ? (
-        <div className="grid gap-5 lg:grid-cols-[1fr_360px]">
+        <div className="grid gap-5 lg:grid-cols-[1fr_340px]">
           <div className="space-y-5">
             {/* Seat selection */}
-            <Card>
-              <h2 className="text-sm font-bold text-slate-900">Choose your seats <span className="font-medium text-slate-400">({selected.length}/{passengers})</span></h2>
-              <div className="mt-4 flex flex-wrap gap-4 text-[11px] text-slate-500">
-                <span className="flex items-center gap-1.5"><span className="h-4 w-4 rounded border-2 border-slate-300 bg-white" /> Available</span>
-                <span className="flex items-center gap-1.5"><span className="h-4 w-4 rounded border-2 border-slate-400 bg-slate-400" /> Occupied</span>
-                <span className="flex items-center gap-1.5"><span className="h-4 w-4 rounded border-2 border-brand-500 bg-brand-100" /> Selected</span>
-                <span className="flex items-center gap-1.5"><span className="h-4 w-4 rounded border-2 border-pink-300 bg-pink-50" /> Ladies</span>
-              </div>
-              <div className="mt-6 overflow-x-auto scrollbar-thin">
-                <div className="mx-auto flex w-fit gap-2 rounded-2xl border-2 border-slate-200 p-3">
-                  <div className="flex flex-col justify-end pr-1 text-lg text-slate-300" aria-hidden>🚍</div>
+            <Card className="p-5">
+              <CardHead
+                title="Choose your seats"
+                action={<span className="num text-small font-bold text-ink-soft">{selected.length}/{passengers}</span>}
+              />
+              <div className="mt-4 overflow-x-auto scrollbar-thin">
+                <div className="mx-auto flex w-fit gap-2 rounded-card border border-stone-line bg-paper-deep/50 p-3.5">
+                  <div className="flex flex-col justify-end pr-1" aria-hidden>
+                    <BusIcon className="h-5 w-5 text-ink-faint" />
+                  </div>
                   <div className="space-y-2">
                     {seatsByRow.map(([row, seats]) => (
                       <div key={row} className="flex gap-2">
@@ -150,15 +174,17 @@ function BusDetailInner() {
                             aria-label={`Seat ${s.number}${s.status === "OCCUPIED" ? " (occupied)" : `, ₹${s.price}`}${s.forLadies ? " (ladies)" : ""}`}
                             aria-pressed={selected.includes(s.id)}
                             className={clsx(
-                              "flex flex-col items-center justify-center border-2 text-[9px] font-bold transition-all",
-                              sleeper ? "h-10 w-14 rounded-lg" : "h-12 w-12 rounded-md",
-                              s.status === "OCCUPIED" && "cursor-not-allowed border-slate-400 bg-slate-400 text-white opacity-60",
-                              s.status === "AVAILABLE" && !selected.includes(s.id) && (s.forLadies ? "border-pink-300 bg-pink-50 text-pink-500 hover:border-pink-500" : "border-slate-300 bg-white text-slate-500 hover:border-brand-500"),
-                              selected.includes(s.id) && "border-brand-500 bg-brand-100 text-brand-700 ring-2 ring-brand-200",
+                              "flex flex-col items-center justify-center border text-[9px] font-bold transition-all",
+                              sleeper ? "h-10 w-14 rounded-field" : "h-12 w-12 rounded-field",
+                              s.status === "OCCUPIED" && "cursor-not-allowed border-stone-line bg-stone-chip text-ink-faint",
+                              s.status === "AVAILABLE" && !selected.includes(s.id) && (s.forLadies
+                                ? "border-meel-rose/50 bg-meel-roseSoft text-meel-rose hover:border-meel-rose"
+                                : "border-stone-dark bg-paper-card text-ink-soft hover:border-honey-500 hover:bg-honey-50"),
+                              selected.includes(s.id) && "border-honey-500 bg-honey-400 text-ink",
                             )}
                           >
-                            {s.number}
-                            {s.status === "AVAILABLE" && <span className="text-[8px] font-medium opacity-70">₹{s.price}</span>}
+                            <span className="num">{s.number}</span>
+                            {s.status === "AVAILABLE" && <span className="num text-[8px] font-medium opacity-70">₹{s.price}</span>}
                           </button>
                         ))}
                       </div>
@@ -166,12 +192,22 @@ function BusDetailInner() {
                   </div>
                 </div>
               </div>
-              {errors.seats && <p className="field-error mt-3" role="alert"><Info className="h-3.5 w-3.5" /> {errors.seats}</p>}
+              <div className="mt-4 flex flex-wrap gap-4 text-tiny text-ink-soft">
+                <span className="flex items-center gap-1.5"><span className="h-4 w-4 rounded-field border border-stone-dark bg-paper-card" aria-hidden /> Available</span>
+                <span className="flex items-center gap-1.5"><span className="h-4 w-4 rounded-field border border-stone-line bg-stone-chip" aria-hidden /> Occupied</span>
+                <span className="flex items-center gap-1.5"><span className="h-4 w-4 rounded-field border border-honey-500 bg-honey-400" aria-hidden /> Selected</span>
+                <span className="flex items-center gap-1.5"><span className="h-4 w-4 rounded-field border border-meel-rose/50 bg-meel-roseSoft" aria-hidden /> Ladies</span>
+              </div>
+              {errors.seats && (
+                <p className="mfield-error mt-3" role="alert">
+                  <Info className="h-3.5 w-3.5" aria-hidden /> {errors.seats}
+                </p>
+              )}
             </Card>
 
             {/* Boarding & dropping */}
-            <Card>
-              <h2 className="mb-4 text-sm font-bold text-slate-900">Boarding &amp; dropping points</h2>
+            <Card className="p-5">
+              <CardHead title="Boarding & dropping points" />
               <div className="grid gap-4 sm:grid-cols-2">
                 <Select label="Boarding point" value={boarding} onChange={(e) => setBoarding(e.target.value)} error={errors.boarding}>
                   <option value="">Select pickup…</option>
@@ -186,15 +222,15 @@ function BusDetailInner() {
                   ))}
                 </Select>
               </div>
-              <div className="mt-3 grid gap-1.5 text-xs text-slate-500">
-                <p className="flex items-center gap-1.5"><MapPin className="h-3.5 w-3.5 text-brand-500" /> {bus.boardingPoints[0]?.address}</p>
-                <p className="flex items-center gap-1.5"><MapPin className="h-3.5 w-3.5 text-red-400" /> {bus.droppingPoints[0]?.address}</p>
+              <div className="mt-3 grid gap-1.5 text-small text-ink-soft">
+                <p className="flex items-center gap-1.5"><MapPin className="h-3.5 w-3.5 shrink-0 text-honey-600" aria-hidden /> {bus.boardingPoints[0]?.address}</p>
+                <p className="flex items-center gap-1.5"><MapPin className="h-3.5 w-3.5 shrink-0 text-meel-rose" aria-hidden /> {bus.droppingPoints[0]?.address}</p>
               </div>
             </Card>
 
             {/* Passenger info */}
-            <Card>
-              <h2 className="mb-4 text-sm font-bold text-slate-900">Passenger &amp; contact information</h2>
+            <Card className="p-5">
+              <CardHead title="Passenger & contact information" />
               <div className="grid gap-4 sm:grid-cols-2">
                 <Input label="Passenger name" placeholder="As per ID" value={contact.name} onChange={(e) => setContact({ ...contact, name: e.target.value })} error={errors.name} />
                 <Input label="Age" type="number" min={1} max={120} placeholder="e.g. 28" value={contact.age} onChange={(e) => setContact({ ...contact, age: e.target.value })} error={errors.age} />
@@ -204,33 +240,39 @@ function BusDetailInner() {
             </Card>
           </div>
 
-          {/* Summary */}
+          {/* Fare summary */}
           <aside className="h-fit lg:sticky lg:top-20">
-            <Card className="border-brand-200">
-              <h2 className="text-sm font-bold text-slate-900">Booking summary</h2>
-              <dl className="mt-4 space-y-2.5 text-xs">
-                <div className="flex justify-between"><dt className="text-slate-500">Route</dt><dd className="font-semibold text-slate-800">{bus.from} → {bus.to}</dd></div>
-                <div className="flex justify-between"><dt className="text-slate-500">Date</dt><dd className="font-semibold text-slate-800">{prettyDate(date)}</dd></div>
-                <div className="flex justify-between"><dt className="text-slate-500">Seats</dt><dd className="font-semibold text-slate-800">{selected.length ? selected.map((sid) => bus.seats.find((s) => s.id === sid)!.number).join(", ") : "—"}</dd></div>
-                <div className="flex justify-between"><dt className="text-slate-500">Boarding</dt><dd className="font-semibold text-slate-800">{boarding || "—"}</dd></div>
+            <Card className="p-5">
+              <CardHead title="Fare summary" />
+              <dl className="space-y-2.5 text-small">
+                <FareRow label="Route">{cityDisplay(bus.from)} → {cityDisplay(bus.to)}</FareRow>
+                <FareRow label="Date"><span className="num">{prettyDate(date)}</span></FareRow>
+                <FareRow label="Seats">
+                  {selected.length
+                    ? <span className="num">{selected.map((sid) => bus.seats.find((s) => s.id === sid)!.number).join(", ")}</span>
+                    : "—"}
+                </FareRow>
+                <FareRow label="Boarding">{boarding || "—"}</FareRow>
               </dl>
-              <div className="mt-4 border-t border-slate-100 pt-3">
-                <div className="flex items-baseline justify-between">
-                  <span className="text-sm font-semibold text-slate-700">Total</span>
-                  <span className="text-2xl font-extrabold text-slate-900">{inr(total)}</span>
+              <div className="mt-4 border-t-2 border-stone-dark pt-3">
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="text-h4 font-bold text-ink">Total</span>
+                  <span className="num text-h3 font-extrabold text-ink">{inr(total)}</span>
                 </div>
-                <p className="mt-1 text-[11px] text-slate-400">{selected.length} seat{selected.length !== 1 ? "s" : ""} × live fare · taxes included</p>
+                <p className="mt-1 text-tiny text-ink-faint">
+                  <span className="num">{selected.length}</span> seat{selected.length !== 1 ? "s" : ""} × live fare · taxes included
+                </p>
               </div>
               {!user ? (
                 <Link href={`/login?next=/travel/bus/${id}?date=${date}&passengers=${passengers}`}>
-                  <Button block className="mt-4" variant="secondary">Sign in to book</Button>
+                  <Button block size="lg" variant="out" className="mt-4">Sign in to book</Button>
                 </Link>
               ) : (
-                <Button block className="mt-4" onClick={submit} loading={book.isPending}>
-                  Continue to payment <ArrowRight className="h-4 w-4" />
+                <Button block size="lg" variant="pri" className="mt-4" onClick={submit} loading={book.isPending}>
+                  Continue to booking <ArrowRight className="h-4 w-4" aria-hidden />
                 </Button>
               )}
-              <p className="mt-3 text-center text-[11px] leading-relaxed text-slate-400">
+              <p className="mt-3 text-center text-tiny leading-relaxed text-ink-faint">
                 Seats are held for 15 minutes after you continue. {bus.cancellationPolicy}
               </p>
             </Card>
