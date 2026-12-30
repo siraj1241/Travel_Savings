@@ -2,10 +2,12 @@ import { NextResponse } from "next/server";
 import { activeProviderName } from "@/server/modules/chat/providers";
 import { capabilities } from "@/server/config/env";
 import { cacheStatus } from "@/server/integrations/open-data/supabase";
+import { ensureInventory } from "@/server/integrations/open-data/inventory.service";
 import { getStore } from "@/server/db/store";
 
 /** Liveness + capability probe (never leaks secrets). */
 export async function GET() {
+  ensureInventory(); // instant — materializes from committed snapshots if needed
   const store = getStore();
   const supabase = await cacheStatus();
   return NextResponse.json({
