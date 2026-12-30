@@ -122,7 +122,7 @@ export function ChatWidget() {
           if (!open) void ensureSession();
         }}
         aria-label={open ? "Close Ask Meel" : "Ask Meel — travel assistant"}
-        className="fixed bottom-[84px] right-4 z-[80] flex h-14 items-center gap-2.5 rounded-pill bg-[#20261f] px-5 text-paper-card shadow-pop transition-transform hover:scale-105 active:scale-95 lg:bottom-6 lg:right-6"
+        className="fixed bottom-[76px] right-3 z-[80] flex h-12 w-12 items-center justify-center rounded-full bg-[#20261f] text-paper-card shadow-pop transition-transform hover:scale-105 active:scale-95 sm:bottom-6 sm:right-6 sm:h-14 sm:w-auto sm:gap-2.5 sm:rounded-pill sm:px-5"
       >
         {open ? <X className="h-5 w-5" /> : <MessageCircle className="h-5 w-5 text-honey-400" />}
         <span className="hidden text-small font-bold sm:inline">Ask Meel</span>

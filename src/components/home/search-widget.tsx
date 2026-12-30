@@ -5,25 +5,26 @@ import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Bus, TrainFront, Plane, Car, Search, Users, CalendarDays, Minus, Plus, ArrowLeftRight } from "lucide-react";
+import { Bus, TrainFront, Plane, Car, Minus, Plus, ArrowLeftRight } from "lucide-react";
 import { clsx } from "clsx";
 import { todayISO, dateAhead } from "@/lib/format";
 import { useGeo } from "@/lib/use-geo";
 
 /**
- * The Meel search card — reference screenshot: four semicircle mode stones
- * (Bus green · Train blue · Flight coral · Car ride yellow, the active one
- * taller) rise out of a big white rounded card that holds From / To with a
- * swap handle, the journey date, a passenger stepper and the yellow
- * "Search <mode>" button in a single row.
+ * The Meel search card — reference screenshot: four colored arch tabs
+ * (Bus green · Train blue · Flight coral · Car ride yellow, active tallest)
+ * rise flush out of a big white rounded card — no gaps, the white label
+ * strips merge into the card top. Fields are single bordered boxes with
+ * the label INSIDE above a bold value; a circular ⇄ handle straddles
+ * From/To; the yellow "Search <mode>" button carries no icon.
  */
 
 type Mode = "bus" | "train" | "flight" | "ride";
 
 const TABS: { id: Mode; label: string; icon: typeof Bus; color: string }[] = [
-  { id: "bus", label: "Bus", icon: Bus, color: "#2f9e50" },
-  { id: "train", label: "Train", icon: TrainFront, color: "#4a8cf0" },
-  { id: "flight", label: "Flight", icon: Plane, color: "#e2604b" },
+  { id: "bus", label: "Bus", icon: Bus, color: "#2e9e5b" },
+  { id: "train", label: "Train", icon: TrainFront, color: "#3b82d6" },
+  { id: "flight", label: "Flight", icon: Plane, color: "#e2703a" },
   { id: "ride", label: "Car ride", icon: Car, color: "#f5c518" },
 ];
 
@@ -65,31 +66,49 @@ const rideSchema = z.object({
   seats: z.coerce.number().min(1).max(6),
 });
 
-/** Reference stepper — minus / bold count / plus inside the field. */
-function Counter({ value, onChange, max = 6, min = 1, label }: { value: number; onChange: (n: number) => void; max?: number; min?: number; label: string }) {
+/** Reference field — label lives INSIDE the bordered box, above the value. */
+function CardField({
+  label,
+  children,
+  htmlFor,
+}: {
+  label: string;
+  children: React.ReactNode;
+  htmlFor?: string;
+}) {
   return (
-    <div
-      className="flex h-[52px] items-center justify-between rounded-field border border-[#d9dce0] bg-white px-1.5"
-      role="group"
-      aria-label={label}
+    <label
+      htmlFor={htmlFor}
+      className="flex h-[68px] w-full flex-col justify-center gap-1 rounded-field border border-[#d9dce0] bg-white px-3.5 transition-colors focus-within:border-honey-400"
     >
+      <span className="text-[12px] font-semibold leading-none text-[#8a8f94]">{label}</span>
+      {children}
+    </label>
+  );
+}
+
+const innerInput =
+  "w-full bg-transparent text-[16px] font-bold text-ink outline-none placeholder:font-medium placeholder:text-ink-faint";
+
+/** Minus / bold count / plus row (no icons — reference shows none). */
+function Stepper({ value, onChange, max = 6, min = 1, label }: { value: number; onChange: (n: number) => void; max?: number; min?: number; label: string }) {
+  return (
+    <div className="flex items-center justify-between" role="group" aria-label={label}>
       <button
         type="button"
         aria-label={`Decrease ${label}`}
         onClick={() => onChange(Math.max(value - 1, min))}
-        className="flex h-9 w-9 items-center justify-center rounded-lg text-ink-soft transition-colors hover:bg-paper-deep disabled:opacity-40"
+        className="flex h-7 w-7 items-center justify-center rounded-lg text-ink-soft transition-colors hover:bg-paper-deep disabled:opacity-40"
         disabled={value <= min}
       >
         <Minus className="h-4 w-4" />
       </button>
-      <span className="num flex items-center gap-1 text-[17px] font-bold text-ink">
-        <Users className="h-3.5 w-3.5 text-ink-faint" /> {value}
-      </span>
+      <span className="num text-[16px] font-bold text-ink">{value}</span>
       <button
         type="button"
         aria-label={`Increase ${label}`}
         onClick={() => onChange(Math.min(value + 1, max))}
-        className="flex h-9 w-9 items-center justify-center rounded-lg text-ink-soft transition-colors hover:bg-paper-deep disabled:opacity-40"
+        className="flex h-7 w-7 items-center justify-center rounded-lg text-ink-soft transition-colors hover:bg-paper-deep disabled:opacity-40"
         disabled={value >= max}
       >
         <Plus className="h-4 w-4" />
@@ -98,27 +117,15 @@ function Counter({ value, onChange, max = 6, min = 1, label }: { value: number; 
   );
 }
 
-/** Field wrapper matching the reference card: small gray label, tall input. */
-function CardField({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="w-full">
-      <span className="mb-1 block text-[13px] font-semibold text-[#8a8f94]">{label}</span>
-      {children}
-    </div>
-  );
-}
-
-const inputCls = "h-[52px] w-full rounded-field border border-[#d9dce0] bg-white px-3.5 text-[16px] font-bold text-ink transition-colors placeholder:font-medium placeholder:text-ink-faint focus:border-honey-400 focus:outline-none";
-
 export function SearchWidget({ initialMode = "bus" }: { initialMode?: Mode }) {
   const [mode, setMode] = useState<Mode>(initialMode);
   const router = useRouter();
   const geo = useGeo();
 
-  const bus = useForm<z.infer<typeof busSchema>>({ resolver: zodResolver(busSchema), defaultValues: { from: "Bengaluru", to: "Chennai", date: dateAhead(1), passengers: 1 } });
-  const train = useForm<z.infer<typeof trainSchema>>({ resolver: zodResolver(trainSchema), defaultValues: { from: "Bengaluru", to: "Chennai", date: dateAhead(1), classCode: "ALL", passengers: 1 } });
-  const flight = useForm<z.infer<typeof flightSchema>>({ resolver: zodResolver(flightSchema), defaultValues: { from: "Bengaluru", to: "Delhi", departDate: dateAhead(3), trip: "oneway", passengers: 1, cabin: "ECONOMY" } });
-  const ride = useForm<z.infer<typeof rideSchema>>({ resolver: zodResolver(rideSchema), defaultValues: { from: "Bengaluru", to: "Coorg", date: dateAhead(1), seats: 1 } });
+  const bus = useForm<z.infer<typeof busSchema>>({ resolver: zodResolver(busSchema), defaultValues: { from: "", to: "", date: dateAhead(1), passengers: 1 } });
+  const train = useForm<z.infer<typeof trainSchema>>({ resolver: zodResolver(trainSchema), defaultValues: { from: "", to: "", date: dateAhead(1), classCode: "ALL", passengers: 1 } });
+  const flight = useForm<z.infer<typeof flightSchema>>({ resolver: zodResolver(flightSchema), defaultValues: { from: "", to: "", departDate: dateAhead(3), trip: "oneway", passengers: 1, cabin: "ECONOMY" } });
+  const ride = useForm<z.infer<typeof rideSchema>>({ resolver: zodResolver(rideSchema), defaultValues: { from: "", to: "", date: dateAhead(1), seats: 1 } });
 
   function goBus(v: z.infer<typeof busSchema>) {
     router.push(`/search/bus?from=${encodeURIComponent(v.from)}&to=${encodeURIComponent(v.to)}&date=${v.date}&passengers=${v.passengers}`);
@@ -173,26 +180,28 @@ export function SearchWidget({ initialMode = "bus" }: { initialMode?: Mode }) {
       type="button"
       onClick={swapTab}
       aria-label="Swap origin and destination"
-      className="absolute left-1/2 top-[46px] z-10 flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[#d9dce0] bg-white text-ink shadow-card transition-colors hover:border-ink"
+      className="absolute left-1/2 top-[34px] z-20 flex h-10 w-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[#d9dce0] bg-white text-ink shadow-card transition-colors hover:border-ink"
     >
-      <ArrowLeftRight className="h-3.5 w-3.5" />
+      <ArrowLeftRight className="h-4 w-4" />
     </button>
   );
 
-  /** Yellow reference CTA — label carries the mode. */
+  /** Yellow reference CTA — text only, label carries the mode. */
   const SearchButton = (
     <button
       type="submit"
-      className="flex h-[52px] w-full items-center justify-center gap-2 rounded-[14px] bg-honey-400 px-6 text-[17px] font-extrabold tracking-tight text-ink shadow-card transition-all hover:bg-honey-300 active:translate-y-px lg:w-auto"
+      className="flex h-[68px] w-full items-center justify-center rounded-[14px] bg-honey-400 px-6 text-[17px] font-extrabold tracking-tight text-ink shadow-card transition-all hover:bg-honey-300 active:translate-y-px lg:w-auto"
     >
-      <Search className="h-[18px] w-[18px]" /> {BUTTON_LABEL[mode]}
+      {BUTTON_LABEL[mode]}
     </button>
   );
 
   return (
     <div className="relative">
-      {/* Mode stones — semicircle caps rising out of the card; active is taller */}
-      <div role="tablist" aria-label="Travel mode" className="relative z-10 flex items-end gap-1 sm:gap-1.5">
+      {/* Mode stones — reference: discrete island chips sitting on the photo:
+          colored arch + its own label chip, photo visible between stones and
+          between the stones and the white card below. */}
+      <div role="tablist" aria-label="Travel mode" className="relative z-10 flex items-end gap-2 sm:gap-3">
         {TABS.map((t) => {
           const active = mode === t.id;
           return (
@@ -201,23 +210,21 @@ export function SearchWidget({ initialMode = "bus" }: { initialMode?: Mode }) {
               role="tab"
               aria-selected={active}
               onClick={() => setMode(t.id)}
-              className="flex w-1/4 flex-col items-center bg-white sm:w-[128px] lg:w-[148px]"
+              className="flex w-1/4 flex-col items-center sm:w-[118px] lg:w-[132px]"
             >
-              {/* colored cap */}
               <span
                 className={clsx(
                   "flex w-full items-end justify-center rounded-t-full transition-all duration-200",
-                  active ? "h-[52px] sm:h-[60px]" : "h-[40px] sm:h-[46px]",
+                  active ? "h-[62px] sm:h-[72px]" : "h-[44px] sm:h-[52px]",
                 )}
                 style={{ backgroundColor: t.color }}
               >
                 <t.icon className={clsx("mb-1.5 transition-transform", active ? "h-[22px] w-[22px]" : "h-[18px] w-[18px]")} />
               </span>
-              {/* white body — flush with the card top */}
               <span
                 className={clsx(
-                  "w-full bg-white pb-1.5 pt-1 text-center text-[13px] font-bold text-ink transition-all sm:text-small",
-                  active && "pb-2 pt-1.5",
+                  "w-full rounded-b-[12px] border border-t-0 pb-1.5 pt-1 text-center text-[13px] font-bold text-ink transition-all",
+                  active ? "border-stone-line bg-white shadow-card pb-2" : "border-stone-line/70 bg-[#f4f4f2]",
                 )}
               >
                 {t.label}
@@ -227,40 +234,39 @@ export function SearchWidget({ initialMode = "bus" }: { initialMode?: Mode }) {
         })}
       </div>
 
-      {/* White search card */}
-      <div className="relative rounded-3xl bg-white p-4 shadow-pop sm:p-5">
+      {/* White search card — a separate rounded slab with photo above it */}
+      <div className="relative mt-3 rounded-3xl bg-white p-4 shadow-pop sm:mt-3.5 sm:p-5">
         {/* BUS */}
         {mode === "bus" && (
           <form onSubmit={bus.handleSubmit(goBus)} className="grid grid-cols-2 gap-x-3 gap-y-4 lg:grid-cols-[1fr_1fr_minmax(150px,0.65fr)_minmax(150px,0.6fr)_auto] lg:items-end" noValidate>
             <div className="relative col-span-2 grid grid-cols-2 gap-3 sm:col-span-1 lg:col-span-1">
               <CardField label="From">
-                <input list={geo.cities.length ? "dl-bus-from" : undefined} autoComplete="off" placeholder="City" aria-label="From city" className={inputCls} {...bus.register("from")} />
+                <input list={geo.cities.length ? "dl-bus-from" : undefined} autoComplete="off" placeholder="City" aria-label="From city" className={innerInput} {...bus.register("from")} />
               </CardField>
               <CardField label="To">
-                <input list={geo.cities.length ? "dl-bus-to" : undefined} autoComplete="off" placeholder="City" aria-label="To city" className={inputCls} {...bus.register("to")} />
+                <input list={geo.cities.length ? "dl-bus-to" : undefined} autoComplete="off" placeholder="City" aria-label="To city" className={innerInput} {...bus.register("to")} />
               </CardField>
-              {bus.formState.errors.from && <p className="mfield-error col-start-1">{bus.formState.errors.from.message}</p>}
-              {bus.formState.errors.to && <p className="mfield-error col-start-2">{bus.formState.errors.to.message}</p>}
               {SwapButton}
             </div>
             <CardField label="Journey date">
-              <input type="date" min={dateMin} aria-label="Journey date" className={clsx(inputCls, "num")} {...bus.register("date")} />
+              <input type="date" min={dateMin} aria-label="Journey date" className={clsx(innerInput, "num")} {...bus.register("date")} />
             </CardField>
-            <div>
-              <CardField label="Passengers">
-                <Counter label="passengers" value={bus.watch("passengers")} onChange={(n) => bus.setValue("passengers", n)} />
-              </CardField>
-            </div>
-            <div className="col-span-2 mt-1 lg:col-span-1 lg:mt-0">{SearchButton}</div>
+            <CardField label="Passengers">
+              <Stepper label="passengers" value={bus.watch("passengers")} onChange={(n) => bus.setValue("passengers", n)} />
+            </CardField>
+            <div className="col-span-2 lg:col-span-1">{SearchButton}</div>
+            {bus.formState.errors.from && <p className="mfield-error col-span-1 col-start-1">{bus.formState.errors.from.message}</p>}
+            {bus.formState.errors.to && <p className="mfield-error col-start-2">{bus.formState.errors.to.message}</p>}
+            {bus.formState.errors.date && <p className="mfield-error">{bus.formState.errors.date.message}</p>}
             {geo.cities.length > 0 && (
-              <datalist id="dl-bus-from">
-                {geo.cities.map((c) => <option key={c} value={c} />)}
-              </datalist>
-            )}
-            {geo.cities.length > 0 && (
-              <datalist id="dl-bus-to">
-                {geo.cities.map((c) => <option key={c} value={c} />)}
-              </datalist>
+              <>
+                <datalist id="dl-bus-from">
+                  {geo.cities.map((c) => <option key={c} value={c} />)}
+                </datalist>
+                <datalist id="dl-bus-to">
+                  {geo.cities.map((c) => <option key={c} value={c} />)}
+                </datalist>
+              </>
             )}
           </form>
         )}
@@ -270,20 +276,18 @@ export function SearchWidget({ initialMode = "bus" }: { initialMode?: Mode }) {
           <form onSubmit={train.handleSubmit(goTrain)} className="grid grid-cols-2 gap-x-3 gap-y-4 lg:grid-cols-[1fr_1fr_minmax(140px,0.6fr)_minmax(140px,0.55fr)_minmax(140px,0.55fr)_auto] lg:items-end" noValidate>
             <div className="relative col-span-2 grid grid-cols-2 gap-3 lg:col-span-1">
               <CardField label="From station">
-                <input list="dl-tr-from" autoComplete="off" placeholder="City / station" aria-label="From station" className={inputCls} {...train.register("from")} />
+                <input list="dl-tr-from" autoComplete="off" placeholder="City" aria-label="From station" className={innerInput} {...train.register("from")} />
               </CardField>
               <CardField label="To station">
-                <input list="dl-tr-to" autoComplete="off" placeholder="City / station" aria-label="To station" className={inputCls} {...train.register("to")} />
+                <input list="dl-tr-to" autoComplete="off" placeholder="City" aria-label="To station" className={innerInput} {...train.register("to")} />
               </CardField>
-              {train.formState.errors.from && <p className="mfield-error col-start-1">{train.formState.errors.from.message}</p>}
-              {train.formState.errors.to && <p className="mfield-error col-start-2">{train.formState.errors.to.message}</p>}
               {SwapButton}
             </div>
             <CardField label="Journey date">
-              <input type="date" min={dateMin} aria-label="Journey date" className={clsx(inputCls, "num")} {...train.register("date")} />
+              <input type="date" min={dateMin} aria-label="Journey date" className={clsx(innerInput, "num")} {...train.register("date")} />
             </CardField>
             <CardField label="Class">
-              <select aria-label="Travel class" className={inputCls} {...train.register("classCode")}>
+              <select aria-label="Travel class" className={clsx(innerInput, "cursor-pointer")} {...train.register("classCode")}>
                 <option value="ALL">All classes</option>
                 <option value="SL">Sleeper (SL)</option>
                 <option value="3A">AC 3 Tier (3A)</option>
@@ -295,9 +299,17 @@ export function SearchWidget({ initialMode = "bus" }: { initialMode?: Mode }) {
               </select>
             </CardField>
             <CardField label="Passengers">
-              <Counter label="passengers" value={train.watch("passengers")} onChange={(n) => train.setValue("passengers", n)} />
+              <Stepper label="passengers" value={train.watch("passengers")} onChange={(n) => train.setValue("passengers", n)} />
             </CardField>
-            <div className="col-span-2 mt-1 lg:col-span-1 lg:mt-0">{SearchButton}</div>
+            <div className="col-span-2 lg:col-span-1">{SearchButton}</div>
+            {train.formState.errors.from && <p className="mfield-error col-span-1 col-start-1">{train.formState.errors.from.message}</p>}
+            {train.formState.errors.to && <p className="mfield-error col-start-2">{train.formState.errors.to.message}</p>}
+            <datalist id="dl-tr-from">
+              {geo.cities.map((c) => <option key={c} value={c} />)}
+            </datalist>
+            <datalist id="dl-tr-to">
+              {geo.cities.map((c) => <option key={c} value={c} />)}
+            </datalist>
           </form>
         )}
 
@@ -320,23 +332,21 @@ export function SearchWidget({ initialMode = "bus" }: { initialMode?: Mode }) {
             <div className="grid grid-cols-2 gap-x-3 gap-y-4 lg:grid-cols-[1fr_1fr_minmax(130px,0.55fr)_minmax(130px,0.55fr)_minmax(130px,0.5fr)_minmax(130px,0.55fr)_auto] lg:items-end">
               <div className="relative col-span-2 grid grid-cols-2 gap-3 lg:col-span-1">
                 <CardField label="From">
-                  <input list="dl-fl-from" autoComplete="off" placeholder="City (code)" aria-label="From city" className={inputCls} {...flight.register("from")} />
+                  <input list="dl-fl-from" autoComplete="off" placeholder="City (code)" aria-label="From city" className={innerInput} {...flight.register("from")} />
                 </CardField>
                 <CardField label="To">
-                  <input list="dl-fl-to" autoComplete="off" placeholder="City (code)" aria-label="To city" className={inputCls} {...flight.register("to")} />
+                  <input list="dl-fl-to" autoComplete="off" placeholder="City (code)" aria-label="To city" className={innerInput} {...flight.register("to")} />
                 </CardField>
-                {flight.formState.errors.from && <p className="mfield-error col-start-1">{flight.formState.errors.from.message}</p>}
-                {flight.formState.errors.to && <p className="mfield-error col-start-2">{flight.formState.errors.to.message}</p>}
                 {SwapButton}
               </div>
               <CardField label="Departure">
-                <input type="date" min={dateMin} aria-label="Departure date" className={clsx(inputCls, "num")} {...flight.register("departDate")} />
+                <input type="date" min={dateMin} aria-label="Departure date" className={clsx(innerInput, "num")} {...flight.register("departDate")} />
               </CardField>
               <CardField label="Return">
-                <input type="date" aria-label="Return date" disabled={flight.watch("trip") !== "roundtrip"} min={flight.watch("departDate")} className={clsx(inputCls, "num disabled:bg-paper-deep disabled:font-medium")} {...flight.register("returnDate")} />
+                <input type="date" aria-label="Return date" disabled={flight.watch("trip") !== "roundtrip"} min={flight.watch("departDate")} className={clsx(innerInput, "num disabled:font-medium disabled:text-ink-faint")} {...flight.register("returnDate")} />
               </CardField>
               <CardField label="Travellers">
-                <select aria-label="Travellers" className={inputCls} {...flight.register("passengers", { valueAsNumber: true })}>
+                <select aria-label="Travellers" className={clsx(innerInput, "cursor-pointer")} {...flight.register("passengers", { valueAsNumber: true })}>
                   {[1, 2, 3, 4, 5, 6].map((n) => (
                     <option key={n} value={n}>
                       {n} traveller{n > 1 ? "s" : ""}
@@ -345,14 +355,21 @@ export function SearchWidget({ initialMode = "bus" }: { initialMode?: Mode }) {
                 </select>
               </CardField>
               <CardField label="Cabin">
-                <select aria-label="Cabin class" className={inputCls} {...flight.register("cabin")}>
+                <select aria-label="Cabin class" className={clsx(innerInput, "cursor-pointer")} {...flight.register("cabin")}>
                   <option value="ECONOMY">Economy</option>
                   <option value="PREMIUM_ECONOMY">Premium economy</option>
                   <option value="BUSINESS">Business</option>
                 </select>
               </CardField>
-              <div className="col-span-2 mt-1 lg:col-span-1 lg:mt-0">{SearchButton}</div>
+              <div className="col-span-2 lg:col-span-1">{SearchButton}</div>
             </div>
+            {flight.formState.errors.from && <p className="mfield-error">{flight.formState.errors.from.message}</p>}
+            <datalist id="dl-fl-from">
+              {geo.airportLabels.map((c) => <option key={c} value={c} />)}
+            </datalist>
+            <datalist id="dl-fl-to">
+              {geo.airportLabels.map((c) => <option key={c} value={c} />)}
+            </datalist>
           </form>
         )}
 
@@ -361,29 +378,30 @@ export function SearchWidget({ initialMode = "bus" }: { initialMode?: Mode }) {
           <form onSubmit={ride.handleSubmit(goRide)} className="grid grid-cols-2 gap-x-3 gap-y-4 lg:grid-cols-[1fr_1fr_minmax(150px,0.65fr)_minmax(150px,0.6fr)_auto] lg:items-end" noValidate>
             <div className="relative col-span-2 grid grid-cols-2 gap-3 sm:col-span-1 lg:col-span-1">
               <CardField label="From">
-                <input list="dl-ride-from" autoComplete="off" placeholder="Location" aria-label="From location" className={inputCls} {...ride.register("from")} />
+                <input list="dl-ride-from" autoComplete="off" placeholder="Location" aria-label="From location" className={innerInput} {...ride.register("from")} />
               </CardField>
               <CardField label="To">
-                <input list="dl-ride-to" autoComplete="off" placeholder="Location" aria-label="To location" className={inputCls} {...ride.register("to")} />
+                <input list="dl-ride-to" autoComplete="off" placeholder="Location" aria-label="To location" className={innerInput} {...ride.register("to")} />
               </CardField>
-              {ride.formState.errors.from && <p className="mfield-error col-start-1">{ride.formState.errors.from.message}</p>}
-              {ride.formState.errors.to && <p className="mfield-error col-start-2">{ride.formState.errors.to.message}</p>}
               {SwapButton}
             </div>
             <CardField label="Journey date">
-              <input type="date" min={dateMin} aria-label="Journey date" className={clsx(inputCls, "num")} {...ride.register("date")} />
+              <input type="date" min={dateMin} aria-label="Journey date" className={clsx(innerInput, "num")} {...ride.register("date")} />
             </CardField>
             <CardField label="Seats needed">
-              <Counter label="seats" value={ride.watch("seats")} onChange={(n) => ride.setValue("seats", n)} />
+              <Stepper label="seats" value={ride.watch("seats")} onChange={(n) => ride.setValue("seats", n)} />
             </CardField>
-            <div className="col-span-2 mt-1 lg:col-span-1 lg:mt-0">{SearchButton}</div>
+            <div className="col-span-2 lg:col-span-1">{SearchButton}</div>
+            {ride.formState.errors.from && <p className="mfield-error col-span-1 col-start-1">{ride.formState.errors.from.message}</p>}
+            {ride.formState.errors.to && <p className="mfield-error col-start-2">{ride.formState.errors.to.message}</p>}
+            <datalist id="dl-ride-from">
+              {geo.cities.map((c) => <option key={c} value={c} />)}
+            </datalist>
+            <datalist id="dl-ride-to">
+              {geo.cities.map((c) => <option key={c} value={c} />)}
+            </datalist>
           </form>
         )}
-
-        <p className="mt-3.5 flex items-center gap-2 text-tiny text-ink-faint">
-          <CalendarDays className="h-3.5 w-3.5 shrink-0" />
-          Train availability is indicative until charting · Car rides are 100% commission-free for drivers
-        </p>
       </div>
     </div>
   );
