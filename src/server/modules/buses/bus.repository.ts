@@ -1,7 +1,6 @@
 import { ensureSeeded } from "@/server/db/seed";
 import type { BusSchedule, BusSeat, SeatType } from "@/types";
 import { addMinutesToTime, hhmmToMinutes } from "@/server/common/utils/datetime";
-import { BUS_BOARDING_POINTS, BUS_DROPPING_POINTS } from "@/server/db/seed/buses";
 
 /**
  * Bus repository — data access + deterministic seat inventory
@@ -112,11 +111,11 @@ export function takeSeats(scheduleId: string, date: string, seatIds: string[]): 
 
 /** Boarding / dropping points with derived times. */
 export function boardingPoints(schedule: BusSchedule): { id: string; name: string; address: string; time: string }[] {
-  const custom = BUS_BOARDING_POINTS[schedule.id] ?? [
+  const points = [
     { name: `${schedule.from} Central Bus Stand`, address: `${schedule.from} main bus terminus` },
     { name: `${schedule.from} City Center`, address: `Downtown pickup point, ${schedule.from}` },
   ];
-  return custom.map((p, i) => ({
+  return points.map((p, i) => ({
     id: `bp_${schedule.id}_${i}`,
     ...p,
     time: addMinutesToTime(schedule.departureTime, i * 15),
@@ -124,12 +123,12 @@ export function boardingPoints(schedule: BusSchedule): { id: string; name: strin
 }
 
 export function droppingPoints(schedule: BusSchedule): { id: string; name: string; address: string; time: string }[] {
-  const custom = BUS_DROPPING_POINTS[schedule.id] ?? [
+  const points = [
     { name: `${schedule.to} Main Drop`, address: `${schedule.to} central drop point` },
     { name: `${schedule.to} Bypass`, address: `Highway drop, ${schedule.to}` },
   ];
   const arrival = schedule.arrivalTime;
-  return custom.map((p, i) => ({
+  return points.map((p, i) => ({
     id: `dp_${schedule.id}_${i}`,
     ...p,
     time: i === 0 ? arrival : addMinutesToTime(arrival, hhmmToMinutes("00:15") * i),

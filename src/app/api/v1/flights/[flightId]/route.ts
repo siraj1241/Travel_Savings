@@ -1,10 +1,12 @@
 import type { NextRequest } from "next/server";
 import { z } from "zod";
+import { ensureInventory } from "@/server/integrations/open-data/inventory.service";
 import { route, validateQuery } from "@/server/middlewares/http";
 import { ok } from "@/server/common/responses";
 import { getFlightDetail } from "@/server/modules/flights/flight.service";
 
 export const GET = route(async (req: NextRequest, ctx) => {
+  ensureInventory();
   const { date, cabin } = validateQuery(
     req,
     z.object({

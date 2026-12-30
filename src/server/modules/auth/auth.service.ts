@@ -29,7 +29,7 @@ export function publicUser(u: DbUser): User {
   return safe;
 }
 
-async function signAccessToken(user: DbUser): Promise<string> {
+export async function signAccessToken(user: DbUser): Promise<string> {
   return new SignJWT({ role: user.role, email: user.email })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuer("travelsaver")
@@ -51,7 +51,7 @@ async function signRefreshToken(user: DbUser, db: Db): Promise<string> {
   return token;
 }
 
-async function issueTokens(user: DbUser, db: Db) {
+export async function issueTokens(user: DbUser, db: Db) {
   return {
     accessToken: await signAccessToken(user),
     refreshToken: await signRefreshToken(user, db),

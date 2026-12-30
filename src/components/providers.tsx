@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { api } from "@/lib/api-client";
 import { useAuthStore } from "@/store/auth-store";
 import { Toaster } from "@/components/ui/toaster";
+import { BiometricLock } from "@/components/security/biometric-lock";
 import type { User } from "@/types";
 
 /**
@@ -45,6 +46,7 @@ export function Providers({ children }: { children: ReactNode }) {
   return (
     <QueryClientProvider client={queryClient}>
       {children}
+      <BiometricLock />
       <Toaster />
     </QueryClientProvider>
   );

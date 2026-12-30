@@ -5,10 +5,10 @@ import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Bus, TrainFront, Plane, Car, ArrowLeftRight, Search, Users, CalendarDays, Minus, Plus } from "lucide-react";
+import { Bus, TrainFront, Plane, Car, Search, Users, CalendarDays, Minus, Plus } from "lucide-react";
 import { clsx } from "clsx";
-import { CITIES, STATIONS, AIRPORTS } from "@/constants/geo";
 import { todayISO, dateAhead } from "@/lib/format";
+import { useGeo } from "@/lib/use-geo";
 import { CityInput, Select } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 
@@ -57,12 +57,6 @@ const rideSchema = z.object({
   seats: z.coerce.number().min(1).max(6),
 });
 
-const DATALISTS = {
-  cities: CITIES.map((c) => c.name),
-  stations: STATIONS.map((s) => `${s.city} (${s.code})`),
-  airports: AIRPORTS.map((a) => `${a.city} (${a.code})`),
-};
-
 function Counter({ value, onChange, max = 6, min = 1 }: { value: number; onChange: (n: number) => void; max?: number; min?: number }) {
   return (
     <div className="flex items-center justify-between rounded-xl border border-slate-300 bg-white px-2.5 py-2">
@@ -82,6 +76,7 @@ function Counter({ value, onChange, max = 6, min = 1 }: { value: number; onChang
 export function SearchWidget({ initialMode = "bus" }: { initialMode?: Mode }) {
   const [mode, setMode] = useState<Mode>(initialMode);
   const router = useRouter();
+  const geo = useGeo();
 
   const bus = useForm<z.infer<typeof busSchema>>({ resolver: zodResolver(busSchema), defaultValues: { from: "Bangalore", to: "Chennai", date: dateAhead(1), passengers: 1 } });
   const train = useForm<z.infer<typeof trainSchema>>({ resolver: zodResolver(trainSchema), defaultValues: { from: "Bangalore", to: "Chennai", date: dateAhead(1), classCode: "ALL", passengers: 1 } });
@@ -135,9 +130,9 @@ export function SearchWidget({ initialMode = "bus" }: { initialMode?: Mode }) {
       {/* BUS */}
       {mode === "bus" && (
         <form onSubmit={bus.handleSubmit(goBus)} className="grid grid-cols-2 gap-3 lg:grid-cols-[1fr_1fr_1fr_0.7fr_auto] lg:items-end" noValidate>
-          <CityInput label="From" listId="dl-bus-from" options={DATALISTS.cities} placeholder="City" error={bus.formState.errors.from?.message} {...bus.register("from")} />
+          <CityInput label="From" listId="dl-bus-from" options={geo.cities} placeholder="City" error={bus.formState.errors.from?.message} {...bus.register("from")} />
           <div className="relative">
-            <CityInput label="To" listId="dl-bus-to" options={DATALISTS.cities} placeholder="City" error={bus.formState.errors.to?.message} {...bus.register("to")} />
+            <CityInput label="To" listId="dl-bus-to" options={geo.cities} placeholder="City" error={bus.formState.errors.to?.message} {...bus.register("to")} />
           </div>
           <CityInput label="Journey date" type="date" min={dateMin} error={bus.formState.errors.date?.message} {...bus.register("date")} />
           <div>
@@ -153,8 +148,8 @@ export function SearchWidget({ initialMode = "bus" }: { initialMode?: Mode }) {
       {/* TRAIN */}
       {mode === "train" && (
         <form onSubmit={train.handleSubmit(goTrain)} className="grid grid-cols-2 gap-3 lg:grid-cols-[1fr_1fr_1fr_0.8fr_0.7fr_auto] lg:items-end" noValidate>
-          <CityInput label="From station" listId="dl-tr-from" options={DATALISTS.cities} placeholder="City / station" error={train.formState.errors.from?.message} {...train.register("from")} />
-          <CityInput label="To station" listId="dl-tr-to" options={DATALISTS.cities} placeholder="City / station" error={train.formState.errors.to?.message} {...train.register("to")} />
+          <CityInput label="From station" listId="dl-tr-from" options={geo.cities} placeholder="City / station" error={train.formState.errors.from?.message} {...train.register("from")} />
+          <CityInput label="To station" listId="dl-tr-to" options={geo.cities} placeholder="City / station" error={train.formState.errors.to?.message} {...train.register("to")} />
           <CityInput label="Journey date" type="date" min={dateMin} error={train.formState.errors.date?.message} {...train.register("date")} />
           <Select label="Class" error={train.formState.errors.classCode?.message} {...train.register("classCode")}>
             <option value="ALL">All classes</option>
@@ -193,8 +188,8 @@ export function SearchWidget({ initialMode = "bus" }: { initialMode?: Mode }) {
             ))}
           </div>
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-[1fr_1fr_1fr_1fr_0.8fr_0.8fr_auto] lg:items-end">
-            <CityInput label="From" listId="dl-fl-from" options={DATALISTS.airports} placeholder="City (code)" error={flight.formState.errors.from?.message} {...flight.register("from")} />
-            <CityInput label="To" listId="dl-fl-to" options={DATALISTS.airports} placeholder="City (code)" error={flight.formState.errors.to?.message} {...flight.register("to")} />
+            <CityInput label="From" listId="dl-fl-from" options={geo.airportLabels} placeholder="City (code)" error={flight.formState.errors.from?.message} {...flight.register("from")} />
+            <CityInput label="To" listId="dl-fl-to" options={geo.airportLabels} placeholder="City (code)" error={flight.formState.errors.to?.message} {...flight.register("to")} />
             <CityInput label="Departure" type="date" min={dateMin} error={flight.formState.errors.departDate?.message} {...flight.register("departDate")} />
             <input
               type="date"
@@ -224,8 +219,8 @@ export function SearchWidget({ initialMode = "bus" }: { initialMode?: Mode }) {
       {/* RIDE */}
       {mode === "ride" && (
         <form onSubmit={ride.handleSubmit(goRide)} className="grid grid-cols-2 gap-3 lg:grid-cols-[1fr_1fr_1fr_0.7fr_auto] lg:items-end" noValidate>
-          <CityInput label="From" listId="dl-ride-from" options={DATALISTS.cities} placeholder="Location" error={ride.formState.errors.from?.message} {...ride.register("from")} />
-          <CityInput label="To" listId="dl-ride-to" options={DATALISTS.cities} placeholder="Location" error={ride.formState.errors.to?.message} {...ride.register("to")} />
+          <CityInput label="From" listId="dl-ride-from" options={geo.cities} placeholder="Location" error={ride.formState.errors.from?.message} {...ride.register("from")} />
+          <CityInput label="To" listId="dl-ride-to" options={geo.cities} placeholder="Location" error={ride.formState.errors.to?.message} {...ride.register("to")} />
           <CityInput label="Departure date" type="date" min={dateMin} error={ride.formState.errors.date?.message} {...ride.register("date")} />
           <div>
             <label className="label">Seats needed</label>

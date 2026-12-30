@@ -14,6 +14,9 @@ const envSchema = z.object({
   DATABASE_URL: z.string().optional(),
   REDIS_URL: z.string().optional(),
 
+  NEXT_PUBLIC_SUPABASE_URL: z.string().url().optional(),
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: z.string().min(20).optional(),
+
   JWT_ACCESS_SECRET: z
     .string()
     .min(16, "JWT_ACCESS_SECRET must be at least 16 characters")
@@ -69,4 +72,5 @@ export const capabilities = {
   payments: Boolean(env.PAYMENT_SECRET_KEY),
   redis: Boolean(env.REDIS_URL),
   database: Boolean(env.DATABASE_URL),
+  supabase: Boolean(env.NEXT_PUBLIC_SUPABASE_URL && env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY),
 };

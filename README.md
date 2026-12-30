@@ -1,6 +1,6 @@
 # TravelSaver 🚌🚆✈️🚗
 
-A production-grade travel booking platform combining **MakeMyTrip-style** bus/train/flight booking, **BlaBlaCar-style** zero-commission carpooling, and an **AI travel assistant that quotes only live inventory** — built as a full-stack Next.js 14 application (App Router, TypeScript, Tailwind CSS, layered API architecture under `/api/v1`).
+A production-grade travel booking platform combining **MakeMyTrip-style** bus/train/flight booking, **BlaBlaCar-style** zero-commission carpooling, and an **AI travel assistant that quotes only live inventory** — built as a full-stack Next.js 14 application (App Router, TypeScript, Tailwind CSS, layered API architecture under `/api/v1`). Bus/train/flight inventory is **fetched from open datasets at runtime** (real trains, real airports, real airline routes) and cached in **Supabase**; biometric (fingerprint / Face ID) sign-in and an App Lock are built in for mobile.
 
 ---
 
@@ -52,7 +52,7 @@ tests/                           # Vitest suites (auth, booking flows, payments)
 
 ### Data layer note (honest architecture)
 
-The deployed app runs on a **server-side in-memory repository** with realistic seeded inventory (24 cities, 16 bus schedules, 12 trains, 18 flights, 10 verified recurring rides, demo history). This keeps the Vercel deployment fully functional end-to-end without external services. Every service accesses data exclusively through repository functions, so swapping to PostgreSQL is a **single-layer change**: implement the repository interfaces with Prisma (see `prisma/schema.prisma` — the complete relational model) and set `DATABASE_URL`.
+The deployed app runs on a **server-side in-memory repository** whose bus/train/flight inventory is **materialized from open datasets** (see the Open-data section below) with the **Supabase shared cache** on top. The carpool community (verified recurring rides + reviews) and admin-only sample bookings are seeded platform content. Every service accesses data exclusively through repository functions, so swapping to PostgreSQL is a **single-layer change**: implement the repository interfaces with Prisma (see `prisma/schema.prisma` — the complete relational model) and set `DATABASE_URL`.
 
 > ⚠️ Consequence: serverless instances don't share memory. For real production use, wire the Prisma repository (or Redis) so seat occupancy persists across instances. The concurrency design (deterministic seat materialization + occupancy overlay + unique occurrence keys) maps 1:1 to the `@@unique` constraints in the Prisma schema.
 
@@ -95,6 +95,37 @@ See [.env.example](./.env.example) for the full list. Highlights:
 - `DATABASE_URL`, `REDIS_URL`, `EMAIL_*`, `SMS_API_KEY`, `STORAGE_*`, `MAPS_API_KEY` — provider integration points
 
 ---
+
+## 🌍 Open-data inventory (no hardcoded demo inventory)
+
+User-facing bus/train/flight data is **fetched from open datasets** — the hardcoded demo inventory was removed entirely:
+
+| Mode | Open source | What is real |
+| --- | --- | --- |
+| **Trains** | [datameet/railways](https://github.com/datameet/railways) (NTES-derived open data) | Train numbers, names, stations, departure/arrival times, distances, class availability — **1,043 real trains** on major intercity routes |
+| **Flights** | [OpenFlights](https://github.com/jpatokal/openflights) (open database) | 121 real Indian airports (codes, cities, coordinates) + 696 real domestic route pairs flown by IndiGo, Air India, Vistara, SpiceJet, Akasa, Air India Express, Go First |
+| **Buses** | Derived from the same real cities/coordinates | Real cities + real operators (VRL, SRS, Orange, Zingbus, IntrCity, KSRTC…) — there is no open bus API, so frequencies/durations/fares are modeled on real corridors and labelled as estimates |
+
+**How the sync works** (`src/server/integrations/open-data/`):
+1. First request on a server instance materializes inventory **instantly from committed snapshots** (real datasets, provenance headers inside the JSON files — see `scripts/build-snapshots.mjs`).
+2. A background refresh then runs once per instance: it prefers the **Supabase shared cache** (fresh ≤12h), otherwise re-fetches the open datasets live and writes the filtered result back to Supabase — so every serverless instance serves one shared inventory and GitHub is hit at most once per 12h.
+3. If Supabase/GitHub are unreachable, the snapshots remain the source of truth. Everything degrades gracefully.
+
+**Enable the Supabase cache (one-time, ~30 seconds):** open your Supabase dashboard → SQL Editor → paste and run [`supabase/migration.sql`](./supabase/migration.sql). The app talks to Supabase with the **publishable key only** (already configured in the environment). The demo-grade RLS policy allows anon read/write of this public travel cache — see the file header for hardened-production guidance.
+
+`GET /api/v1/geo` and `GET /api/v1/inventory/popular` derive the searchable locations and trending routes from this synced inventory, and the home-page search widgets consume them.
+
+### Admin-only sample data
+
+Per requirements: **travellers see only fetched data** — the demo account starts clean (no bookings, no saved travellers, no fake notifications). The **admin console** keeps seeded sample bookings/payments/refunds (owned by internal sample accounts, visible only in admin views) so analytics, booking management and reports are demonstrable out of the box.
+
+## 🔐 Biometric sign-in & App Lock (mobile)
+
+- **Sign in with fingerprint / Face ID / Touch ID** via WebAuthn passkeys (`@simplewebauthn`). The private key never leaves the device; the server stores only the public key. Usernameless, passwordless — and it mints the same JWT access + rotating refresh-token session as password login.
+- **Enrollment:** Dashboard → Security → *Biometric sign-in* → Set up (follow the device prompt). Manage/remove enrolled devices there.
+- **App Lock:** a banking-style toggle (Dashboard → Security) that requires the device biometric every time the app is opened — full-screen lock overlay on mobile.
+- Endpoints: `POST /auth/webauthn/register/options|register/verify`, `POST /auth/webauthn/login/options|login/verify`, `GET/DELETE /auth/webauthn/credentials`.
+- Requires HTTPS or localhost (Vercel deployments qualify). On unsupported browsers the UI hides gracefully and passwords continue to work.
 
 ## 🌐 API (v1)
 
@@ -201,6 +232,7 @@ The app is Vercel-native (API routes + static pages). Set `JWT_ACCESS_SECRET`, `
 | Object-storage uploads | `STORAGE_*` |
 | Maps/geocoding | `MAPS_API_KEY` |
 | PostgreSQL persistence | `DATABASE_URL` + Prisma repository |
+| Supabase shared inventory cache | run `supabase/migration.sql` once in the SQL editor |
 | Train/flight provider inventory | Provider integration layer |
 
 None of these are faked: when a provider is not configured, the platform either uses its honest dev equivalent or clearly labels indicative data — **no fake production integrations, no invented availability.**

@@ -131,6 +131,7 @@ export interface TrainSchedule {
   departureTime: string;
   arrivalTime: string;
   durationMinutes: number;
+  distanceKm?: number; // from the open dataset when available
   daysRunning: number[]; // [0..6] weekdays the train runs
   classes: TrainClassInfo[];
   pantry: boolean;

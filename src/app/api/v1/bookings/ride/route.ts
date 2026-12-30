@@ -1,4 +1,5 @@
 import type { NextRequest } from "next/server";
+import { ensureInventory } from "@/server/integrations/open-data/inventory.service";
 import { route, validateBody } from "@/server/middlewares/http";
 import { created } from "@/server/common/responses";
 import { requireUser } from "@/server/middlewares/auth";
@@ -13,6 +14,7 @@ import { findRideInstance } from "@/server/modules/rides/ride.repository";
  * history and cancellations like any other travel mode.
  */
 export const POST = route(async (req: NextRequest) => {
+  ensureInventory();
   const user = await requireUser(req);
   const input = await validateBody(req, bookRideSchema);
   const ride = findRideInstance(input.rideId, input.date);

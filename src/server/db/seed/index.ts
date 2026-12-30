@@ -1,15 +1,24 @@
 import { env } from "@/server/config/env";
 import { createEmptyStore, type Db, type DbUser } from "../store";
-import { buildBusSchedules } from "./buses";
-import { buildTrainSchedules } from "./trains";
-import { buildFlightSchedules } from "./flights";
 import { buildRideTemplates, SEED_RIDE_REVIEWS } from "./rides";
 import type { Booking, BookingStatus, Payment, Refund, TravelMode } from "@/types";
 
 /**
- * Development seed. Creates the platform accounts, demo users with
- * realistic history (bookings, payments, reviews, complaints), and the
- * static inventory (buses / trains / flights / recurring rides).
+ * Seed data.
+ *
+ * What is seeded — deliberately minimal and honest:
+ *  - Platform accounts (admin roles + the demo traveller).
+ *  - Carpool community: verified recurring rides + reviews (ridesharing is
+ *    user-generated platform content, not third-party inventory).
+ *  - ADMIN-ONLY sample bookings/payments/refunds so the admin console has
+ *    realistic analytics. These belong to internal sample accounts and are
+ *    visible ONLY in the admin views.
+ *
+ * What is NOT seeded: bus/train/flight inventory. User-facing travel data
+ * is fetched from open datasets at runtime — see
+ * src/server/integrations/open-data/ (real trains from datameet/railways,
+ * real airports/routes from OpenFlights). Traveller accounts start clean:
+ * no demo bookings, no fake saved travellers.
  */
 
 const HASH_ADMIN = "$2a$10$0qCkZoqBUmMGUk85.WeWj.YguwhyggTojFvF/nN.3RX1s.dduANMK"; // Admin@12345
@@ -54,6 +63,9 @@ function pastDate(n: number): string {
   return d.toISOString().slice(0, 10);
 }
 
+/** Internal accounts that own the admin-only sample history. */
+const SAMPLE_USER_IDS = ["usr_1", "usr_2", "usr_3", "usr_4", "usr_5", "usr_6", "usr_7", "usr_8"];
+
 export function seedStore(): Db {
   const db = createEmptyStore();
 
@@ -78,17 +90,14 @@ export function seedStore(): Db {
     ),
   );
 
-  /* ── Static inventory ─────────────────────────────────────── */
-  db.busSchedules.push(...buildBusSchedules());
-  db.trainSchedules.push(...buildTrainSchedules());
-  db.flightSchedules.push(...buildFlightSchedules());
+  /* ── Carpool community (platform content, not third-party inventory) ── */
   db.rideTemplates.push(...buildRideTemplates());
 
   db.reviews.push(
     ...SEED_RIDE_REVIEWS.map((r, i) => ({
       id: `rev_seed_${i}`,
       rideId: r.rideId,
-      authorId: `usr_${(i % 8) + 1}`,
+      authorId: SAMPLE_USER_IDS[i % SAMPLE_USER_IDS.length],
       authorName: r.authorName,
       rating: r.rating,
       comment: r.comment,
@@ -96,17 +105,8 @@ export function seedStore(): Db {
     })),
   );
 
-  /* ── Demo traveller's saved data ───────────────────────────── */
-  db.savedTravellers.push(
-    { id: "st_1", name: "Demo Traveller", age: 29, gender: "MALE", idType: "AADHAAR", idNumber: "XXXX-XXXX-4821", phone: "+919812345678" },
-    { id: "st_2", name: "Kavya Traveller", age: 26, gender: "FEMALE", idType: "AADHAAR", idNumber: "XXXX-XXXX-7734", phone: "+919812345679" },
-  );
-  db.favourites.push(
-    { id: "fav_1", city: "Coorg", state: "Karnataka", note: "Coffee estates in winter" },
-    { id: "fav_2", city: "Goa", state: "Goa", note: "Beach shacks at Palolem" },
-  );
-
-  /* ── Historical bookings & payments (admin analytics) ─────── */
+  /* ── ADMIN-ONLY sample bookings & payments (admin analytics dummy data).
+     Owned by internal sample accounts — travellers never see these. ───── */
   const historySpec: Array<{
     ref: string;
     userId: string;
@@ -139,14 +139,14 @@ export function seedStore(): Db {
       ref: h.ref,
       userId: h.userId,
       mode: h.mode,
-      itemId: "seed",
+      itemId: "sample",
       title: h.title,
       from: h.from,
       to: h.to,
       travelDate,
       departureTime: h.mode === "FLIGHT" ? "06:05" : h.mode === "TRAIN" ? "07:50" : "22:30",
       arrivalTime: h.mode === "FLIGHT" ? "07:20" : h.mode === "TRAIN" ? "13:35" : "05:45",
-      passengers: [{ name: "Passenger", age: 30, gender: "MALE" }],
+      passengers: [{ name: "Sample Passenger", age: 30, gender: "MALE" }],
       seatNumbers: h.mode === "RIDE" ? [] : ["A1"],
       amount: h.amount,
       status: h.status,
@@ -164,7 +164,7 @@ export function seedStore(): Db {
       bookingRef: h.ref,
       amount: h.amount,
       method: h.mode === "FLIGHT" ? "UPI" : ["CARD", "UPI", "NETBANKING"][h.ref.length % 3],
-      status: h.status === "CANCELLED" ? "PAID" : "PAID",
+      status: "PAID",
       orderRef: `order_${h.ref.toLowerCase()}`,
       createdAt: created,
     };
@@ -184,28 +184,7 @@ export function seedStore(): Db {
     }
   }
 
-  /* ── Notifications / complaints for the demo experience ───── */
-  db.notifications.push(
-    {
-      id: "ntf_1",
-      userId: "usr_demo",
-      type: "WELCOME",
-      title: "Welcome to TravelSaver 🎉",
-      body: "Verify your email to unlock instant ride booking and save 10% on your first bus trip.",
-      read: false,
-      createdAt: daysAgo(3),
-    },
-    {
-      id: "ntf_2",
-      userId: "usr_demo",
-      type: "OFFER",
-      title: "Weekend saver fares live",
-      body: "Bangalore → Chennai rides from ₹550 this weekend. Seats fill fast!",
-      read: false,
-      createdAt: daysAgo(1, 18),
-    },
-  );
-
+  /* ── Admin-visible support tickets ──────────────────────────── */
   db.complaints.push(
     {
       id: "cmp_1",

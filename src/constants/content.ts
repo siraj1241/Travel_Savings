@@ -98,41 +98,6 @@ export const DESTINATION_GUIDES: DestinationGuide[] = [
   },
 ];
 
-export interface PopularRoute {
-  from: string;
-  to: string;
-  mode: "BUS" | "TRAIN" | "FLIGHT" | "RIDE";
-  priceFrom: number;
-  frequency: string;
-}
-
-export const POPULAR_ROUTES: Record<"BUS" | "TRAIN" | "FLIGHT", PopularRoute[]> = {
-  BUS: [
-    { from: "Bangalore", to: "Chennai", mode: "BUS", priceFrom: 750, frequency: "180+ buses daily" },
-    { from: "Bangalore", to: "Hyderabad", mode: "BUS", priceFrom: 1150, frequency: "90+ buses daily" },
-    { from: "Mumbai", to: "Pune", mode: "BUS", priceFrom: 479, frequency: "220+ buses daily" },
-    { from: "Delhi", to: "Jaipur", mode: "BUS", priceFrom: 649, frequency: "140+ buses daily" },
-    { from: "Mumbai", to: "Goa", mode: "BUS", priceFrom: 1299, frequency: "45+ buses daily" },
-    { from: "Bangalore", to: "Coorg", mode: "BUS", priceFrom: 850, frequency: "60+ buses daily" },
-  ],
-  TRAIN: [
-    { from: "Bangalore", to: "Chennai", mode: "TRAIN", priceFrom: 190, frequency: "Shatabdi, Brindavan & more" },
-    { from: "Mumbai", to: "Delhi", mode: "TRAIN", priceFrom: 1380, frequency: "Rajdhani daily" },
-    { from: "Delhi", to: "Jaipur", mode: "TRAIN", priceFrom: 850, frequency: "Shatabdi + Double Decker" },
-    { from: "Mumbai", to: "Goa", mode: "TRAIN", priceFrom: 465, frequency: "Mandovi daily" },
-    { from: "Delhi", to: "Kolkata", mode: "TRAIN", priceFrom: 2985, frequency: "Howrah Rajdhani" },
-    { from: "Bangalore", to: "Mysore", mode: "TRAIN", priceFrom: 120, frequency: "Every 2 hours" },
-  ],
-  FLIGHT: [
-    { from: "Bangalore", to: "Delhi", mode: "FLIGHT", priceFrom: 5390, frequency: "40+ flights daily" },
-    { from: "Bangalore", to: "Chennai", mode: "FLIGHT", priceFrom: 2590, frequency: "25+ flights daily" },
-    { from: "Mumbai", to: "Delhi", mode: "FLIGHT", priceFrom: 4890, frequency: "70+ flights daily" },
-    { from: "Bangalore", to: "Goa", mode: "FLIGHT", priceFrom: 3190, frequency: "15+ flights daily" },
-    { from: "Delhi", to: "Jaipur", mode: "FLIGHT", priceFrom: 2190, frequency: "20+ flights daily" },
-    { from: "Bangalore", to: "Mumbai", mode: "FLIGHT", priceFrom: 4290, frequency: "50+ flights daily" },
-  ],
-};
-
 export interface TravelPackage {
   id: string;
   title: string;

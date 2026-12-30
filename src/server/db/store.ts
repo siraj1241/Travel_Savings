@@ -139,6 +139,28 @@ export interface Db {
   complaints: Complaint[];
   auditLogs: AuditLog[];
   processedWebhooks: Set<string>;
+
+  /* Open-data inventory sync (buses/trains/flights fetched from open APIs) */
+  inventorySource: string | null;
+  inventorySyncedAt: string | null;
+  geoCities: string[];
+  geoStations: { code: string; name: string; city: string }[];
+  geoAirports: { code: string; name: string; city: string }[];
+
+  /* Biometric (WebAuthn) credentials + challenges */
+  webauthnCredentials: {
+    id: string;
+    userId: string;
+    publicKey: string; // base64url
+    counter: number;
+    transports: string[];
+    deviceType: string;
+    backedUp: boolean;
+    label: string;
+    createdAt: string;
+  }[];
+  webauthnChallenges: Map<string, { purpose: "register" | "login"; userId: string | null; expiresAt: string }>;
+
   seededAt: string;
 }
 
@@ -185,6 +207,13 @@ export function createEmptyStore(): Db {
     complaints: [],
     auditLogs: [],
     processedWebhooks: new Set(),
+    inventorySource: null,
+    inventorySyncedAt: null,
+    geoCities: [],
+    geoStations: [],
+    geoAirports: [],
+    webauthnCredentials: [],
+    webauthnChallenges: new Map(),
     seededAt: new Date().toISOString(),
   };
 }

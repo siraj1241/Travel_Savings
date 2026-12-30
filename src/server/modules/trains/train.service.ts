@@ -2,7 +2,6 @@ import type { TrainSchedule, TrainDetail } from "@/types";
 import { NotFoundError, ConflictError } from "@/server/common/errors";
 import { paginate } from "@/server/common/utils/core";
 import { ensureSeeded } from "@/server/db/seed";
-import { TRAIN_ROUTES } from "@/server/db/seed/trains";
 import { dateAhead } from "@/server/common/utils/datetime";
 
 /**
@@ -87,9 +86,9 @@ export function getTrainDetail(trainId: string, date: string): TrainDetail {
   const db = ensureSeeded();
   const t = db.trainSchedules.find((x) => x.id === trainId);
   if (!t) throw new NotFoundError("Train not found");
-  const route = TRAIN_ROUTES[trainId] ?? [
-    { code: t.fromCode, name: `${t.from} Jn`, arrival: "-", departure: t.departureTime, km: 0 },
-    { code: t.toCode, name: `${t.to} Jn`, arrival: t.arrivalTime, departure: "-", km: 360 },
+  const route = [
+    { code: t.fromCode, name: `${t.from} station`, arrival: "-", departure: t.departureTime, km: 0 },
+    { code: t.toCode, name: `${t.to} station`, arrival: t.arrivalTime, departure: "-", km: t.distanceKm ?? 0 },
   ];
   return { ...withDateAvailability(t, date), date, route };
 }

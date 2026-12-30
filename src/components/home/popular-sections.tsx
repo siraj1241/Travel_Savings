@@ -4,7 +4,6 @@ import { useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, Star, Clock, Bus, TrainFront, Plane, Car, MapPin, ChevronRight } from "lucide-react";
-import { POPULAR_ROUTES } from "@/constants/content";
 import { DESTINATION_GUIDES } from "@/constants/content";
 import { api } from "@/lib/api-client";
 import { inr, prettyDate, prettyTime, durationLabel } from "@/lib/format";
@@ -25,10 +24,15 @@ function TabIcon({ icon: Icon, active }: { icon: keyof typeof MODE_META extends 
   return <Icon className={active ? "h-4 w-4 text-brand-600" : "h-4 w-4 text-slate-400"} />;
 }
 
-/** Popular bus / train / flight routes in one tabbed section. */
+/** Popular bus / train / flight routes — computed live from the synced open-data inventory. */
 export function PopularRoutes() {
-  const [mode, setMode] = useState<keyof typeof POPULAR_ROUTES>("BUS");
-  const routes = POPULAR_ROUTES[mode];
+  const [mode, setMode] = useState<keyof typeof MODE_META>("BUS");
+  const { data, isLoading } = useQuery({
+    queryKey: ["popular-routes"],
+    queryFn: () =>
+      api.get<Record<string, { from: string; to: string; services: number; minFare: number }[]>>("/inventory/popular"),
+  });
+  const routes = data?.[mode] ?? [];
   const Icon = MODE_META[mode].icon;
 
   return (
@@ -57,6 +61,11 @@ export function PopularRoutes() {
         </div>
       </div>
       <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+        {isLoading &&
+          [1, 2, 3, 4, 5, 6].map((i) => <div key={i} className="card h-20 animate-pulse" aria-hidden />)}
+        {!isLoading && routes.length === 0 && (
+          <p className="col-span-full py-6 text-center text-sm text-slate-400">Inventory is syncing — refresh in a moment.</p>
+        )}
         {routes.map((r) => (
           <Link
             key={`${r.from}-${r.to}`}
@@ -71,11 +80,11 @@ export function PopularRoutes() {
                 <p className="flex items-center gap-1.5 text-sm font-bold text-slate-800">
                   {r.from} <ChevronRight className="h-3.5 w-3.5 text-slate-400" aria-hidden /> {r.to}
                 </p>
-                <p className="mt-0.5 text-xs text-slate-400">{r.frequency}</p>
+                <p className="mt-0.5 text-xs text-slate-400">{r.services} services found</p>
               </div>
             </div>
             <div className="text-right">
-              <p className="text-sm font-extrabold text-slate-900">{inr(r.priceFrom)}</p>
+              <p className="text-sm font-extrabold text-slate-900">{inr(r.minFare)}</p>
               <p className="flex items-center justify-end gap-0.5 text-[11px] font-medium text-brand-600 opacity-0 transition-opacity group-hover:opacity-100">
                 Book now <ArrowRight className="h-3 w-3" />
               </p>
