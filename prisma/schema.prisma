@@ -1,0 +1,651 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// TravelSaver — relational schema (Prisma / PostgreSQL)
+//
+// The deployed application runs on the in-memory repository
+// (src/server/db) behind a stable service layer. This schema is the
+// documented migration path to PostgreSQL: implement the repository
+// interfaces (bus.repository, ride.repository, booking/payment lookups)
+// against Prisma and set DATABASE_URL — no service or route changes
+// are required.
+//
+// Conventions: uuid PKs, camelCase, createdAt/updatedAt everywhere,
+// soft deletes via `deletedAt` where history matters, enums mirror
+// src/types/index.ts.
+// ─────────────────────────────────────────────────────────────────────────────
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/* ── Identity & access ──────────────────────────────────────────────── */
+
+enum Role {
+  USER
+  SUPER_ADMIN
+  ADMIN
+  OPERATIONS
+  SUPPORT
+  FINANCE
+}
+
+enum AccountStatus {
+  ACTIVE
+  SUSPENDED
+  DEACTIVATED
+}
+
+model User {
+  id            String        @id @default(uuid())
+  name          String
+  email         String        @unique
+  phone         String        @unique
+  passwordHash  String
+  role          Role          @default(USER)
+  status        AccountStatus @default(ACTIVE)
+  emailVerified Boolean       @default(false)
+  phoneVerified Boolean       @default(false)
+  avatarUrl     String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  deletedAt     DateTime?
+
+  sessions        Session[]
+  otps            Otp[]
+  passwordResets  PasswordReset[]
+  savedTravellers SavedTraveller[]
+  favourites      Favourite[]
+  bookings        Booking[]
+  payments        Payment[]         @relation("PayerPayments")
+  notifications   Notification[]
+  rides           Ride[]            @relation("DriverRides")
+  rideBookings    RideBooking[]
+  reviews         Review[]
+  chatSessions    ChatSession[]
+  complaint       Complaint[]
+  vehicles        Vehicle[]
+  auditLogs       AuditLog[]
+}
+
+model Session {
+  id         String    @id @default(uuid())
+  userId     String
+  tokenHash  String    @unique
+  userAgent  String?
+  ip         String?
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  createdAt  DateTime  @default(now())
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Otp {
+  id         String    @id @default(uuid())
+  userId     String
+  codeHash   String
+  purpose    String // EMAIL | PHONE
+  expiresAt  DateTime
+  consumedAt DateTime?
+  createdAt  DateTime  @default(now())
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, purpose])
+}
+
+model PasswordReset {
+  id        String    @id @default(uuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model SavedTraveller {
+  id       String  @id @default(uuid())
+  userId   String
+  name     String
+  age      Int
+  gender   String
+  idType   String?
+  idNumber String?
+  phone    String?
+  user     User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Favourite {
+  id    String  @id @default(uuid())
+  userId String
+  city  String
+  state String
+  note  String?
+  user  User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+/* ── Bus inventory ──────────────────────────────────────────────────── */
+
+model BusOperator {
+  id          String  @id @default(uuid())
+  name        String  @unique
+  rating      Float   @default(0)
+  ratingCount Int     @default(0)
+  buses       Bus[]
+}
+
+model Bus {
+  id          String      @id @default(uuid())
+  operatorId  String
+  regNumber   String      @unique
+  busType     String
+  busClass    String      // SEATER | SLEEPER | AC | NON_AC
+  totalSeats  Int
+  amenities   String[]
+  liveTracking Boolean    @default(false)
+  operator    BusOperator @relation(fields: [operatorId], references: [id])
+  schedules   BusSchedule[]
+}
+
+model Stop {
+  id      String @id @default(uuid())
+  name    String
+  address String
+  city    String
+  boardingSchedulePoints BusSchedulePoint[] @relation("Boarding")
+  droppingSchedulePoints BusSchedulePoint[] @relation("Dropping")
+}
+
+model BusSchedule {
+  id              String   @id @default(uuid())
+  busId           String
+  fromCity        String
+  toCity          String
+  departureTime   String // HH:mm
+  arrivalTime     String // HH:mm (next-day when earlier)
+  durationMinutes Int
+  fare            Int
+  cancellationPolicy String
+  daysRunning     Int[]   @default([0,1,2,3,4,5,6])
+  bus             Bus      @relation(fields: [busId], references: [id])
+  boardingPoints  BusSchedulePoint[] @relation("Boarding")
+  droppingPoints  BusSchedulePoint[] @relation("Dropping")
+  occupancies     BusOccupancy[]
+
+  @@index([fromCity, toCity])
+}
+
+model BusSchedulePoint {
+  id            String @id @default(uuid())
+  scheduleId    String
+  stopId        String
+  offsetMinutes Int
+  kind          String // BOARDING | DROPPING
+  schedule      BusSchedule @relation("Boarding", fields: [scheduleId], references: [id])
+  stop          Stop @relation("Boarding", fields: [stopId], references: [id])
+
+  @@index([scheduleId])
+}
+
+/// Seat occupancy per departure — the overbooking guard for buses.
+model BusOccupancy {
+  id         String   @id @default(uuid())
+  scheduleId String
+  date       DateTime @db.Date
+  seatNumber String
+  bookingId  String?
+  schedule   BusSchedule @relation(fields: [scheduleId], references: [id])
+
+  @@unique([scheduleId, date, seatNumber])
+  @@index([scheduleId, date])
+}
+
+/* ── Train inventory (provider-backed; availability indicative) ─────── */
+
+model Station {
+  id    String  @id @default(uuid())
+  code  String  @unique
+  name  String
+  city  String
+  trainRoutes TrainRouteStation[]
+}
+
+model Train {
+  id            String @id @default(uuid())
+  number        String @unique
+  name          String
+  pantry        Boolean @default(false)
+  onTimeRating  Int     @default(0)
+  daysRunning   Int[]   @default([0,1,2,3,4,5,6])
+  route         TrainRouteStation[]
+  classes       TrainClass[]
+  occupancies   TrainOccupancy[]
+}
+
+model TrainRouteStation {
+  id         String  @id @default(uuid())
+  trainId    String
+  stationId  String
+  order      Int
+  arrival    String?
+  departure  String?
+  kmFromOrigin Int
+  train      Train   @relation(fields: [trainId], references: [id])
+  station    Station @relation(fields: [stationId], references: [id])
+
+  @@unique([trainId, order])
+}
+
+model TrainClass {
+  id       String @id @default(uuid())
+  trainId  String
+  code     String // SL | 3A | 2A | 1A | CC | 2S | EC
+  name     String
+  fare     Int
+  train    Train  @relation(fields: [trainId], references: [id])
+
+  @@unique([trainId, code])
+}
+
+/// Seats booked per class per departure (indicative until charting).
+model TrainOccupancy {
+  id        String   @id @default(uuid())
+  trainId   String
+  classCode String
+  date      DateTime @db.Date
+  seats     Int
+  train     Train    @relation(fields: [trainId], references: [id])
+
+  @@unique([trainId, classCode, date])
+}
+
+/* ── Flight inventory ──────────────────────────────────────────────── */
+
+model Airport {
+  id    String @id @default(uuid())
+  code  String @unique
+  name  String
+  city  String
+  departures Flight[]
+  arrivals   Flight[]
+}
+
+model Airline {
+  id                  String @id @default(uuid())
+  name                String @unique
+  code                String @unique
+  seatSelectionSupported Boolean @default(true)
+  flights             Flight[]
+}
+
+model Flight {
+  id               String  @id @default(uuid())
+  airlineId        String
+  flightNumber     String  @unique
+  fromAirportId    String
+  toAirportId      String
+  departureTime    String
+  arrivalTime      String
+  durationMinutes  Int
+  stops            Int     @default(0)
+  via              String?
+  cabinBaggage     String
+  checkInBaggage   String
+  daysRunning      Int[]   @default([0,1,2,3,4,5,6])
+  airline          Airline @relation(fields: [airlineId], references: [id])
+  fromAirport      Airport @relation("departures", fields: [fromAirportId], references: [id])
+  toAirport        Airport @relation("arrivals", fields: [toAirportId], references: [id])
+  fares            FlightFare[]
+  occupancies      FlightOccupancy[]
+}
+
+model FlightFare {
+  id         String @id @default(uuid())
+  flightId   String
+  cabin      String // ECONOMY | PREMIUM_ECONOMY | BUSINESS
+  base       Int
+  taxes      Int
+  seatsTotal Int
+  flight     Flight @relation(fields: [flightId], references: [id])
+
+  @@unique([flightId, cabin])
+}
+
+model FlightOccupancy {
+  id         String   @id @default(uuid())
+  flightId   String
+  date       DateTime @db.Date
+  seatNumber String
+  bookingId  String?
+  flight     Flight   @relation(fields: [flightId], references: [id])
+
+  @@unique([flightId, date, seatNumber])
+}
+
+/* ── Carpooling ────────────────────────────────────────────────────── */
+
+model Vehicle {
+  id     String @id @default(uuid())
+  ownerId String
+  make   String
+  model  String
+  color  String
+  plate  String
+  type   String
+  ac     Boolean @default(true)
+  owner  User    @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  rides  Ride[]
+}
+
+enum RideStatus {
+  DRAFT
+  PUBLISHED
+  FULL
+  CANCELLED
+  COMPLETED
+}
+
+enum RideBookingStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+}
+
+model Ride {
+  id               String     @id @default(uuid())
+  driverId         String
+  vehicleId        String
+  fromCity         String
+  toCity           String
+  date             DateTime   @db.Date
+  departureTime    String
+  arrivalTime      String
+  durationMinutes  Int
+  distanceKm       Int
+  seatsTotal        Int
+  pricePerSeat     Int
+  status           RideStatus @default(DRAFT)
+  instantBooking   Boolean   @default(true)
+  maxDetourMinutes Int        @default(15)
+  maxBackpacksPerSeat Int     @default(2)
+  smoking          Boolean    @default(false)
+  pets             Boolean    @default(false)
+  music            Boolean    @default(true)
+  chatty           String     @default("NORMAL")
+  luggage          String     @default("SMALL")
+  additionalInstructions String?
+  rating           Float      @default(0)
+  ratingCount      Int        @default(0)
+  recurringDays    Int?       // null = one-off ride
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
+  deletedAt        DateTime?
+  driver           User       @relation("DriverRides", fields: [driverId], references: [id], onDelete: Cascade)
+  vehicle          Vehicle    @relation(fields: [vehicleId], references: [id])
+  stops            RideStop[]
+  bookings         RideBooking[]
+  reviews          Review[]
+
+  @@index([fromCity, toCity, date])
+}
+
+model RideStop {
+  id               String @id @default(uuid())
+  rideId           String
+  name             String
+  kind             String // START | PICKUP | STOP | DROP | END
+  minutesFromStart Int
+  ride             Ride   @relation(fields: [rideId], references: [id], onDelete: Cascade)
+
+  @@index([rideId])
+}
+
+model RideBooking {
+  id           String          @id @default(uuid())
+  rideId       String
+  userId       String
+  seats        Int
+  pickupPoint  String
+  dropPoint    String
+  message      String?
+  status       RideBookingStatus @default(PENDING)
+  totalPrice   Int
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+  ride         Ride            @relation(fields: [rideId], references: [id], onDelete: Cascade)
+  user         User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages     RideMessage[]
+  unifiedBooking Booking?      @relation(fields: [bookingRefId], references: [id])
+
+  @@index([rideId])
+  @@index([userId])
+}
+
+model RideMessage {
+  id         String   @id @default(uuid())
+  bookingId  String
+  senderId   String
+  text       String
+  createdAt  DateTime @default(now())
+  booking    RideBooking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+
+  @@index([bookingId])
+}
+
+/* ── Unified bookings, payments, refunds ────────────────────────────── */
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+  REJECTED
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+
+enum TravelMode {
+  BUS
+  TRAIN
+  FLIGHT
+  RIDE
+}
+
+model Booking {
+  ref                String        @id // TB-/TR-/TF-/TD-XXXXXXXX (generated)
+  userId             String
+  mode               TravelMode
+  itemId             String // schedule/train/flight/ride id
+  providerRef        String?       // external provider reference
+  title              String
+  fromCity           String
+  toCity             String
+  travelDate         DateTime      @db.Date
+  departureTime      String
+  arrivalTime        String
+  amount             Int
+  status             BookingStatus @default(PENDING)
+  paymentStatus      PaymentStatus @default(PENDING)
+  payableBy          DateTime?     // seat-hold expiry
+  cancelUntil        DateTime?
+  cancellationCharges Int           @default(0)
+  idempotencyKey     String?       @unique
+  rideBookingRefId   String?       @unique
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+  deletedAt          DateTime?
+  user               User          @relation(fields: [userId], references: [id])
+  passengers         Passenger[]
+  payments           Payment[]     @relation("OrderPayments")
+  refunds            Refund[]
+  rideBooking        RideBooking?  @relation(fields: [rideBookingRefId], references: [id])
+
+  @@index([userId, createdAt])
+  @@index([mode, status])
+}
+
+model Passenger {
+  id         String  @id @default(uuid())
+  bookingRef String
+  name       String
+  age        Int?
+  gender     String?
+  seatNumber String?
+  idType     String?
+  idNumber   String?
+  booking    Booking @relation(fields: [bookingRef], references: [id], onDelete: Cascade)
+
+  @@index([bookingRef])
+}
+
+model Payment {
+  id         String        @id @default(uuid())
+  bookingRef String
+  userId     String
+  gateway    String
+  orderRef   String       @unique
+  gatewayPaymentId String?
+  amount     Int
+  method     String?
+  status     PaymentStatus @default(PENDING)
+  signature  String? // verified HMAC, retained for audit
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+  booking    Booking       @relation("OrderPayments", fields: [bookingRef], references: [id])
+  user       User          @relation("PayerPayments", fields: [userId], references: [id])
+  refunds    Refund[]
+
+  @@index([userId])
+}
+
+enum RefundStatus {
+  PENDING
+  PROCESSED
+  FAILED
+}
+
+model Refund {
+  id         String       @id @default(uuid())
+  bookingRef String
+  paymentId  String
+  amount     Int
+  reason     String
+  status     RefundStatus @default(PENDING)
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+  booking    Booking      @relation(fields: [bookingRef], references: [id])
+  payment    Payment      @relation(fields: [paymentId], references: [id])
+
+  @@index([bookingRef])
+}
+
+/* ── Engagement ────────────────────────────────────────────────────── */
+
+model Notification {
+  id        String   @id @default(uuid())
+  userId    String
+  type      String
+  title     String
+  body      String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, read])
+}
+
+model Review {
+  id         String   @id @default(uuid())
+  rideId     String
+  authorId   String
+  rating     Int
+  comment    String?
+  moderated  Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  deletedAt  DateTime?
+  ride       Ride     @relation(fields: [rideId], references: [id])
+  author     User     @relation(fields: [authorId], references: [id])
+
+  @@unique([rideId, authorId])
+}
+
+model Complaint {
+  id        String   @id @default(uuid())
+  userId    String?
+  name      String
+  email     String
+  subject   String
+  category  String
+  message   String
+  status    String   @default("OPEN")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User?    @relation(fields: [userId], references: [id])
+
+  @@index([status])
+}
+
+model ChatSession {
+  id        String   @id @default(uuid())
+  userId    String?
+  title     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  messages  ChatMessage[]
+
+  @@index([userId])
+}
+
+model ChatMessage {
+  id        String   @id @default(uuid())
+  sessionId String
+  role      String
+  content   String
+  tokens    Int?
+  provider  String?
+  createdAt DateTime @default(now())
+  session   ChatSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId])
+}
+
+model UploadedFile {
+  id         String    @id @default(uuid())
+  ownerType  String // USER | RIDE_VEHICLE | DRIVER_DOC
+  ownerId    String
+  key        String    @unique // storage object key
+  mime       String
+  sizeBytes  Int
+  createdAt  DateTime  @default(now())
+  deletedAt  DateTime?
+}
+
+model AuditLog {
+  id       String   @id @default(uuid())
+  actorId  String
+  action   String
+  detail   String
+  ip       String?
+  at       DateTime @default(now())
+  actor    User     @relation(fields: [actorId], references: [id])
+
+  @@index([actorId, at])
+}
