@@ -36,7 +36,7 @@
 @layer components {
   /* Centered page container — reference .wrap */
   .wrap {
-    @apply mx-auto w-full max-w-[1180px] px-4 sm:px-6;
+    @apply mx-auto w-full max-w-[1240px] px-4 sm:px-6;
   }
 
   /* Meel card — warm surface, hairline stone border */
@@ -84,7 +84,7 @@
    * 1:1 onto the Meel primitives so every screen renders in the new
    * design language even before its markup is fully re-authored. */
   .container-app {
-    @apply mx-auto w-full max-w-[1180px] px-4 sm:px-6;
+    @apply mx-auto w-full max-w-[1240px] px-4 sm:px-6;
   }
 
   .card {

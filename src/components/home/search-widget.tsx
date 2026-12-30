@@ -19,7 +19,7 @@ import { useGeo } from "@/lib/use-geo";
  * From/To; the yellow "Search <mode>" button carries no icon.
  */
 
-type Mode = "bus" | "train" | "flight" | "ride";
+export type Mode = "bus" | "train" | "flight" | "ride";
 
 const TABS: { id: Mode; label: string; icon: typeof Bus; color: string }[] = [
   { id: "bus", label: "Bus", icon: Bus, color: "#2e9e5b" },
@@ -117,8 +117,19 @@ function Stepper({ value, onChange, max = 6, min = 1, label }: { value: number; 
   );
 }
 
-export function SearchWidget({ initialMode = "bus" }: { initialMode?: Mode }) {
-  const [mode, setMode] = useState<Mode>(initialMode);
+export function SearchWidget({
+  mode: controlledMode,
+  onModeChange,
+  initialMode = "bus",
+}: {
+  /** Controlled mode — the Hero passes this so the background can follow the tab. */
+  mode?: Mode;
+  onModeChange?: (m: Mode) => void;
+  initialMode?: Mode;
+}) {
+  const [internalMode, setInternalMode] = useState<Mode>(initialMode);
+  const mode = controlledMode ?? internalMode;
+  const setMode = (m: Mode) => (onModeChange ? onModeChange(m) : setInternalMode(m));
   const router = useRouter();
   const geo = useGeo();
 
